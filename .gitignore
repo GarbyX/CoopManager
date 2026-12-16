@@ -1,7 +1,26 @@
+# Build outputs
 bin/
 obj/
+publish/
+
+# IDE & OS files
 .vs/
 .idea/
 *.user
+*.suo
+.DS_Store
+Thumbs.db
+
+# Local secrets & environment overrides
 .env
+.env.*
+!.env.example
 appsettings.Development.json
+appsettings.*.local.json
+
+# Ignore generated sourcw maps
+*.js.map
+*.css.map
+
+# Optional: Keep vendor source maps in wwwroot/lib if one wishes to track them
+# !wwwroot/lib/**/*.map
