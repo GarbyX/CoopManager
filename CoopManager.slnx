@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/CoopManager.Web/">
+    <Project Path="CoopManager.Web/CoopManager.Web.Client/CoopManager.Web.Client.csproj" />
+    <Project Path="CoopManager.Web/CoopManager.Web/CoopManager.Web.csproj" />
+  </Folder>
+  <Project Path="CoopManager.Api/CoopManager.Api.csproj" />
+  <Project Path="CoopManager.Shared/CoopManager.Shared.csproj" />
+</Solution>

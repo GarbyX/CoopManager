@@ -1,0 +1,54 @@
+mkdir CoopManager && cd CoopManager
+dotnet new sln -n CoopManager
+dotnet new webapi -n CoopManager.Api
+dotnet new blazor -n CoopManager.Web -int Auto
+dotnet new classlib -n CoopManager.Shared
+dotnet sln add CoopManager.Api/CoopManager.Api.csproj CoopManager.Web/CoopManager.Web.csproj CoopManager.Shared/CoopManager.Shared.csproj
+dotnet add CoopManager.Api/CoopManager.Api.csproj reference CoopManager.Shared/CoopManager.Shared.csproj
+dotnet add CoopManager.Web/CoopManager.Web.csproj reference CoopManager.Shared/CoopManager.Shared.csproj
+
+----
+
+You are bootstrapping a CoopManager .NET solution with a Web API backend, a Blazor Web App (-int Auto for interactive Server + WebAssembly rendering), and a shared class library for DTOs and domain contracts.
+
+Solution Layout this creates:
+
+Project             Template           Role
+------------------------------------------------------------------------------------------------
+CoopManager         sln                Root solution container
+CoopManager.Api     webapi             Backend REST/HTTP endpoints and data access
+CoopManager.Web     blazor -int Auto   Frontend UI (server + client project pair)
+CoopManager.Shared  classlib           Shared models, DTOs, and validation logic
+
+ASCII
+
+Solution Layout You Created
+
++--------------------+------------------+----------------------------------------------------+
+| Project            | Template         | Role                                               |
++--------------------+------------------+----------------------------------------------------+
+
+| CoopManager        | sln              | Root solution container                            |
+| CoopManager.Api    | webapi           | Backend REST/HTTP endpoints and data access        |
+| CoopManager.Web    | blazor -int Auto | Frontend UI (server + client project pair)         |
+| CoopManager.Shared | classlib         | Shared models, DTOs, and validation logic          |
++--------------------+------------------+----------------------------------------------------+
+
+----
+
+Recommended Next Steps After Scaffolding
+
+1.Verify the solution build:
+Run from inside the CoopManager folder.
+Run dotnet build to confirm all three projects and their references compile cleanly before adding code.
+
+2.Define shared domain models in CoopManager.Shared:
+Keep DTOs free of web or EF Core dependencies.
+Add records or classes (such as MemberDto, ContributionDto, or LoanDto) in CoopManager.Shared so both CoopManager.Api and CoopManager.Web share identical contracts.
+
+3.Configure client-to-API communication:
+Blazor Auto runs both on the server and in the browser.
+Register a typed HttpClient in CoopManager.Web pointing to CoopManager.Api, configure CORS in CoopManager.Api for browser (WebAssembly) calls, and watch out for the CoopManager.Web.Client project if -int Auto split client components into a separate .Client project.
+
+4.Add persistence and authentication:
+Install Entity Framework Core and your database provider in CoopManager.Api, then wire up authentication and authorization across the API and Blazor UI.Tip: Check whether dotnet new blazor -int Auto created both CoopManager.Web and CoopManager.Web.Client. If it generated a .Client project for WebAssembly components, add a project reference from CoopManager.Web.Client to CoopManager.Shared as well.
