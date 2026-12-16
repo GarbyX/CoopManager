@@ -18,9 +18,18 @@ Thumbs.db
 appsettings.Development.json
 appsettings.*.local.json
 
-# Ignore generated sourcw maps
+# Ignore generated source maps
 *.js.map
 *.css.map
 
+# client-side libraries managed by LibMan (libman.json) in an ASP.NET Core project. In ASP.NET Core projects, the entire wwwroot/lib/ directory is typically restored on build/restore and should be excluded from Git.
+**/wwwroot/lib/
+
 # Optional: Keep vendor source maps in wwwroot/lib if one wishes to track them
 # !wwwroot/lib/**/*.map
+
+# Category | Patterns to Ignore | Reason 
+# Secrets & Local Overrides | .env, appsettings.Development.json, appsettings.Local.json |  Holds real database passwords, Jwt__Key signing secrets, and local connection strings.
+# Build & Package Outputs | bin/, obj/, publish/, out/ | Generated during dotnet build / dotnet publish; bloats repository history.
+# IDE & Editor User State | .vs/, .idea/, *.user, *.suo, .vscode/* (except shared extensions.json) | Personal window layouts, breakpoints, and machine-specific paths for Rider, Visual Studio, or VS Code.
+# OS & Runtime Artifacts | .DS_Store, Thumbs.db, *.log | macOS/Windows folder metadata and local runtime logs.
