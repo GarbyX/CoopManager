@@ -1,12 +1,30 @@
+using CoopManager.Api.Domain.Entities;
+using CoopManager.Api.Infrastructure.Seeding;
+using Microsoft.AspNetCore.Identity;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
 builder.Services.AddOpenApi();
+
+// Register IPasswordHasher<Member> and CoopDemoSeeder, then execute the seeder on startup when running in Development (or when DEMO_SEED_ENABLED=true):
+    
+builder.Services.AddScoped<IPasswordHasher<Member>, PasswordHasher<Member>>();
+builder.Services.AddScoped<CoopDemoSeeder>();
 
 var app = builder.Build();
 
 // Register CoopDbContext as scoped using an environment-provided connection string (ConnectionStrings__DefaultConnection
+
+if (app.Environment.IsDevelopment() ||
+    string.Equals(Environment.GetEnvironmentVariable("DEMO_SEED_ENABLED"), "true", StringComparison.OrdinalIgnoreCase))
+{
+    using var scope = app.Services.CreateScope();
+    var seeder = scope.ServiceProvider.GetRequiredService<CoopDemoSeeder>();
+    await seeder.SeedAsync();
+}
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
                        ?? throw new InvalidOperationException("Database connection string 'DefaultConnection' is not configured.");
