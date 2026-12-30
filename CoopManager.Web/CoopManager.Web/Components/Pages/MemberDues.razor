@@ -1,0 +1,52 @@
+@page "/dues"
+@attribute [Authorize]
+@using System.Security.Claims
+@using CoopManager.Web.Components
+@using Microsoft.AspNetCore.Authorization
+
+<PageTitle>My Monthly Dues | CoopManager</PageTitle>
+
+<div class="space-y-6">
+    <AuthorizeView>
+        <Authorized Context="authState">
+            <header class="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wide text-indigo-600">
+                        Cooperative Member Portal
+                    </p>
+                    <h1 class="mt-1 text-2xl font-bold text-slate-900">
+                        Welcome back, @GetDisplayName(authState.User)
+                    </h1>
+                    <p class="mt-0.5 text-sm text-slate-500">
+                        View your monthly contribution schedule, pay pending dues, and download receipts.
+                    </p>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(GetMembershipNumber(authState.User)))
+                {
+                    <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-left sm:text-right">
+                        <span class="block text-[11px] font-medium uppercase tracking-wide text-slate-500">
+                            Membership ID
+                        </span>
+                        <span class="font-mono text-sm font-bold text-slate-900">
+                            @GetMembershipNumber(authState.User)
+                        </span>
+                    </div>
+                }
+            </header>
+        </Authorized>
+    </AuthorizeView>
+
+    <MonthlyDuesPanel />
+</div>
+
+@code {
+    private static string GetDisplayName(ClaimsPrincipal user) =>
+        user.FindFirstValue("name")
+        ?? user.FindFirstValue(ClaimTypes.Name)
+        ?? user.FindFirstValue("email")
+        ?? "Member";
+
+    private static string? GetMembershipNumber(ClaimsPrincipal user) =>
+        user.FindFirstValue("membership_number");
+}
