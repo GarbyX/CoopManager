@@ -40,4 +40,4 @@ services:
       - "${API_HTTP_PORT:-5100}:8080"
 
 volumes:
-  coopmanager_pgdata:
+  coopmanager_pgdata: null
