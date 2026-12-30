@@ -1,30 +1,106 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">CoopManager.Web</a>
+﻿@using System.Security.Claims
+@using CoopManager.Web.Services
+@inject AuthApiClient AuthApi
+@inject NavigationManager Navigation
+
+@* Blazor NavMenu Component: display Member dues, Treasurer overview (restricted to Treasurer and Admin roles), Change Password, and Sign Out dynamically when signed in, while showing Sign In and Sign Up links to anonymous visitors. *@
+
+<nav class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
+        <a href="/" class="flex items-center gap-2 text-lg font-bold tracking-tight text-slate-900">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">
+                CM
+            </span>
+            <span>CoopManager</span>
+        </a>
+
+        <div class="flex flex-wrap items-center gap-2 sm:gap-4">
+            <AuthorizeView>
+                <Authorized Context="authState">
+                    <NavLink href="/dues"
+                             Match="NavLinkMatch.Prefix"
+                             class="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                             ActiveClass="bg-indigo-50 text-indigo-700 font-semibold">
+                        Member Dues
+                    </NavLink>
+
+                    <AuthorizeView Roles="Treasurer,Admin" Context="treasurerAuth">
+                        <Authorized>
+                            <NavLink href="/treasurer"
+                                     Match="NavLinkMatch.Prefix"
+                                     class="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                                     ActiveClass="bg-indigo-50 text-indigo-700 font-semibold">
+                                Treasurer Overview
+                            </NavLink>
+                        </Authorized>
+                    </AuthorizeView>
+
+                    <NavLink href="/account/change-password"
+                             Match="NavLinkMatch.Prefix"
+                             class="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                             ActiveClass="bg-indigo-50 text-indigo-700 font-semibold">
+                        Change Password
+                    </NavLink>
+
+                    <div class="ml-2 flex items-center gap-3 border-l border-slate-200 pl-3">
+                        <div class="hidden text-right md:block">
+                            <div class="text-xs font-semibold text-slate-900">@GetDisplayName(authState.User)</div>
+                            <div class="text-[11px] text-slate-500">@GetPrimaryRole(authState.User)</div>
+                        </div>
+
+                        <button type="button"
+                                class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                disabled="@_isSigningOut"
+                                @onclick="HandleSignOutAsync">
+                            @(_isSigningOut ? "Signing Out..." : "Sign Out")
+                        </button>
+                    </div>
+                </Authorized>
+
+                <NotAuthorized>
+                    <NavLink href="/login"
+                             Match="NavLinkMatch.Prefix"
+                             class="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                             ActiveClass="bg-indigo-50 text-indigo-700 font-semibold">
+                        Sign In
+                    </NavLink>
+
+                    <NavLink href="/register"
+                             Match="NavLinkMatch.Prefix"
+                             class="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700">
+                        Sign Up
+                    </NavLink>
+                </NotAuthorized>
+            </AuthorizeView>
+        </div>
     </div>
-</div>
+</nav>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+@code {
+    private bool _isSigningOut;
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
+    private async Task HandleSignOutAsync()
+    {
+        _isSigningOut = true;
+        try
+        {
+            await AuthApi.LogoutAsync();
+            Navigation.NavigateTo("/login", replace: true);
+        }
+        finally
+        {
+            _isSigningOut = false;
+        }
+    }
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
-            </NavLink>
-        </div>
+    private static string GetDisplayName(ClaimsPrincipal user) =>
+        user.FindFirstValue("name")
+        ?? user.FindFirstValue(ClaimTypes.Name)
+        ?? user.FindFirstValue("email")
+        ?? "Cooperative Member";
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
-            </NavLink>
-        </div>
-    </nav>
-</div>
-
+    private static string GetPrimaryRole(ClaimsPrincipal user) =>
+        user.FindFirstValue(ClaimTypes.Role)
+        ?? user.FindFirstValue("role")
+        ?? "Member";
+}

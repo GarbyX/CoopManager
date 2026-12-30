@@ -1,5 +1,13 @@
 ﻿@inherits LayoutComponentBase
 
+<div class="min-h-screen bg-slate-50">
+    <NavMenu />
+
+    <main class="mx-auto max-w-6xl px-4 py-8">
+        @Body
+    </main>
+</div>
+
 <div class="page">
     <div class="sidebar">
         <NavMenu />
