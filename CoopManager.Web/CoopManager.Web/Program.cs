@@ -2,13 +2,16 @@ using CoopManager.Web.Client.Pages;
 using CoopManager.Web.Components;
 using CoopManager.Web.Services;
 
-var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"]
+// 1. Create the builder FIRST
+var builder = WebApplication.CreateBuilder(args);
+
+// 2. Now you can use 'builder' to read config and register services
+var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"] 
                  ?? throw new InvalidOperationException("ApiSettings:BaseUrl is not configured.");
 
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(apiBaseUrl) });
 builder.Services.AddScoped<DuesApiClient>();
-
-var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddScoped<AuthApiClient>();
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
@@ -25,18 +28,22 @@ if (app.Environment.IsDevelopment())
 else
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
-
 app.UseAntiforgery();
-
 app.MapStaticAssets();
+
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()
     .AddInteractiveWebAssemblyRenderMode()
     .AddAdditionalAssemblies(typeof(CoopManager.Web.Client._Imports).Assembly);
 
 app.Run();
+
+// Notice that this app uses .AddInteractiveWebAssemblyComponents().
+// Since I am registering DuesApiClient, AuthApiClient and HttpClient in the Server project's Program.cs, components that render on the client
+// (WebAssembly) won't automatically have access to them unless registered in CoopManager.Web.Client project's Program.cs.
+// 

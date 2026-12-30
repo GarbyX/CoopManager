@@ -1,0 +1,139 @@
+@page "/register"
+@using CoopManager.Shared.Contracts
+@using CoopManager.Web.Services
+@inject AuthApiClient AuthApi
+@inject NavigationManager Navigation
+
+<PageTitle>Member Sign-Up | CoopManager</PageTitle>
+
+<div class="mx-auto max-w-lg rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-slate-900">Join the Cooperative</h1>
+        <p class="mt-1 text-sm text-slate-500">Create your member profile to track monthly dues and contributions.</p>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(_serverError))
+    {
+        <div class="mb-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+            @_serverError
+        </div>
+    }
+
+    @if (_registeredMember is not null)
+    {
+        <div class="space-y-4 rounded-xl border border-emerald-300 bg-emerald-50 p-5 text-sm text-emerald-900">
+            <p class="font-semibold">Registration Complete</p>
+            <p>Welcome, <strong>@_registeredMember.FullName</strong>. Your cooperative membership number is:</p>
+            <p class="inline-block rounded-md bg-white px-3 py-1.5 font-mono text-base font-bold text-emerald-800 shadow-xs">
+                @_registeredMember.MembershipNumber
+            </p>
+            <div class="pt-2">
+                <button type="button"
+                        class="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
+                        @onclick='() => Navigation.NavigateTo("/login")'>
+                    Continue to Sign In
+                </button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <EditForm Model="_model" OnValidSubmit="HandleRegisterAsync" FormName="RegisterMemberForm">
+            <DataAnnotationsValidator />
+
+            <div class="space-y-4">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700">First Name</label>
+                        <InputText class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                                   @bind-Value="_model.FirstName" />
+                        <ValidationMessage For="() => _model.FirstName" class="mt-1 text-xs text-red-600" />
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700">Last Name</label>
+                        <InputText class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                                   @bind-Value="_model.LastName" />
+                        <ValidationMessage For="() => _model.LastName" class="mt-1 text-xs text-red-600" />
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-700">Email Address</label>
+                    <InputText type="email"
+                               class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                               @bind-Value="_model.Email" />
+                    <ValidationMessage For="() => _model.Email" class="mt-1 text-xs text-red-600" />
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-700">Phone Number</label>
+                    <InputText type="tel"
+                               placeholder="+2348012345678"
+                               class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                               @bind-Value="_model.PhoneNumber" />
+                    <ValidationMessage For="() => _model.PhoneNumber" class="mt-1 text-xs text-red-600" />
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-700">Password</label>
+                    <div class="relative mt-1">
+                        <InputText type="@(_showPassword ? "text" : "password")"
+                                   class="w-full rounded-lg border border-slate-300 px-3 py-2 pr-14 text-sm"
+                                   @bind-Value="_model.Password" />
+                        <button type="button"
+                                class="absolute inset-y-0 right-2 text-xs font-medium text-slate-500 hover:text-slate-700"
+                                @onclick="() => _showPassword = !_showPassword">
+                            @(_showPassword ? "Hide" : "Show")
+                        </button>
+                    </div>
+                    <ValidationMessage For="() => _model.Password" class="mt-1 text-xs text-red-600" />
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-700">Confirm Password</label>
+                    <InputText type="@(_showPassword ? "text" : "password")"
+                               class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                               @bind-Value="_model.ConfirmPassword" />
+                    <ValidationMessage For="() => _model.ConfirmPassword" class="mt-1 text-xs text-red-600" />
+                </div>
+
+                <button type="submit"
+                        class="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                        disabled="@_isSubmitting">
+                    @(_isSubmitting ? "Creating Member Account..." : "Create Account")
+                </button>
+            </div>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private readonly RegisterMemberModel _model = new();
+    private RegisterMemberResponse? _registeredMember;
+    private string? _serverError;
+    private bool _showPassword;
+    private bool _isSubmitting;
+
+    private async Task HandleRegisterAsync()
+    {
+        _isSubmitting = true;
+        _serverError = null;
+
+        try
+        {
+            var result = await AuthApi.RegisterAsync(_model);
+            if (!result.Success)
+            {
+                _serverError = result.Message;
+                return;
+            }
+
+            _registeredMember = result.RegisteredMember;
+        }
+        finally
+        {
+            _isSubmitting = false;
+        }
+    }
+}

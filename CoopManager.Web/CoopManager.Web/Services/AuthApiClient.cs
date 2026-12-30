@@ -1,0 +1,41 @@
+namespace CoopManager.Web.Services;
+
+using System.Net.Http.Json;
+using CoopManager.Shared.Contracts;
+
+public sealed class AuthApiClient(HttpClient http)
+{
+    public async Task<AuthActionResult> RegisterAsync(RegisterMemberModel model, CancellationToken ct = default)
+    {
+        var payload = new RegisterMemberRequest(
+            model.FirstName.Trim(),
+            model.LastName.Trim(),
+            model.Email.Trim().ToLowerInvariant(),
+            model.PhoneNumber.Trim(),
+            model.Password);
+
+        var response = await http.PostAsJsonAsync("api/auth/register", payload, ct);
+        if (response.IsSuccessStatusCode)
+        {
+            var created = await response.Content.ReadFromJsonAsync<RegisterMemberResponse>(cancellationToken: ct);
+            return new AuthActionResult(true, "Account created successfully.", created);
+        }
+
+        var error = await response.Content.ReadAsStringAsync(ct);
+        return new AuthActionResult(false, string.IsNullOrWhiteSpace(error) ? "Registration failed." : error);
+    }
+
+    public async Task<AuthActionResult> ChangePasswordAsync(ChangePasswordModel model, CancellationToken ct = default)
+    {
+        var payload = new ChangePasswordRequest(model.CurrentPassword, model.NewPassword);
+
+        var response = await http.PostAsJsonAsync("api/auth/change-password", payload, ct);
+        if (response.IsSuccessStatusCode)
+        {
+            return new AuthActionResult(true, "Password updated successfully.");
+        }
+
+        var error = await response.Content.ReadAsStringAsync(ct);
+        return new AuthActionResult(false, string.IsNullOrWhiteSpace(error) ? "Unable to change password." : error);
+    }
+}
