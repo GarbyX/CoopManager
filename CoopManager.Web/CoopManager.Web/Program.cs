@@ -1,6 +1,8 @@
+using CoopManager.Web.Auth;
+using CoopManager.Web.Services;
 using CoopManager.Web.Client.Pages;
 using CoopManager.Web.Components;
-using CoopManager.Web.Services;
+using Microsoft.AspNetCore.Components.Authorization;
 
 // 1. Create the builder FIRST
 var builder = WebApplication.CreateBuilder(args);
@@ -12,11 +14,25 @@ var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"]
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(apiBaseUrl) });
 builder.Services.AddScoped<DuesApiClient>();
 builder.Services.AddScoped<AuthApiClient>();
+builder.Services.AddCascadingAuthenticationState();
+builder.Services.AddScoped<JwtAuthenticationStateProvider>();
+builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<JwtAuthenticationStateProvider>());
+builder.Services.AddTransient<JwtAuthorizationMessageHandler>();
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
     .AddInteractiveWebAssemblyComponents();
+
+builder.Services.AddHttpClient("CoopApi", client =>
+    {
+        client.BaseAddress = new Uri(apiBaseUrl);
+    })
+    .AddHttpMessageHandler<JwtAuthorizationMessageHandler>();
+
+builder.Services.AddScoped(sp => sp.GetRequiredService<IHttpClientFactory>().CreateClient("CoopApi"));
+builder.Services.AddScoped<AuthApiClient>();
+builder.Services.AddScoped<DuesApiClient>();
 
 var app = builder.Build();
 
@@ -46,4 +62,6 @@ app.Run();
 // Notice that this app uses .AddInteractiveWebAssemblyComponents().
 // Since I am registering DuesApiClient, AuthApiClient and HttpClient in the Server project's Program.cs, components that render on the client
 // (WebAssembly) won't automatically have access to them unless registered in CoopManager.Web.Client project's Program.cs.
-// 
+
+// Wrap your root Router in <CascadingAuthenticationState> if you do not use AddCascadingAuthenticationState() and
+// use <AuthorizeView> in your nav bar to show the member's name and Sign Out action when authenticated.)

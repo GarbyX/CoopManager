@@ -38,4 +38,31 @@ public sealed class AuthApiClient(HttpClient http)
         var error = await response.Content.ReadAsStringAsync(ct);
         return new AuthActionResult(false, string.IsNullOrWhiteSpace(error) ? "Unable to change password." : error);
     }
+    
+    public async Task<LoginResult> LoginAsync(LoginFormModel model, CancellationToken ct = default)
+    {
+        var payload = new LoginRequest(model.Email.Trim().ToLowerInvariant(), model.Password);
+        var response = await http.PostAsJsonAsync("api/auth/login", payload, ct);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var error = await response.Content.ReadAsStringAsync(ct);
+            return new LoginResult(false, string.IsNullOrWhiteSpace(error) ? "Invalid email or password." : error);
+        }
+
+        var authPayload = await response.Content.ReadFromJsonAsync<LoginResponse>(cancellationToken: ct);
+        if (authPayload is null || string.IsNullOrWhiteSpace(authPayload.AccessToken))
+        {
+            return new LoginResult(false, "Authentication server returned an empty token.");
+        }
+
+        await authStateProvider.SetTokenAsync(authPayload.AccessToken);
+        return new LoginResult(true, "Signed in successfully.", authPayload.MustChangePassword);
+    }
+
+    public async Task LogoutAsync()
+    {
+        await authStateProvider.ClearTokenAsync();
+    }
+    
 }
