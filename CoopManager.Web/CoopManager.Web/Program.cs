@@ -1,5 +1,12 @@
 using CoopManager.Web.Client.Pages;
 using CoopManager.Web.Components;
+using CoopManager.Web.Services;
+
+var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"]
+                 ?? throw new InvalidOperationException("ApiSettings:BaseUrl is not configured.");
+
+builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(apiBaseUrl) });
+builder.Services.AddScoped<DuesApiClient>();
 
 var builder = WebApplication.CreateBuilder(args);
 
