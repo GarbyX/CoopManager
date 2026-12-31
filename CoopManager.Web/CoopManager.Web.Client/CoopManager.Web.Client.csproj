@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CoopManager.Shared\CoopManager.Shared.csproj" />
+    <ProjectReference Include="..\..\CoopManager.Shared\CoopManager.Shared.csproj" />
   </ItemGroup>
 
 </Project>
