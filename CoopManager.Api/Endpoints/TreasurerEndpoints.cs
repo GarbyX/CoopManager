@@ -14,77 +14,22 @@ public static class TreasurerEndpoints
     public static RouteGroupBuilder MapTreasurerEndpoints(this IEndpointRouteBuilder routes)
     {
         var group = routes.MapGroup("/api/treasurer")
-                          .RequireAuthorization(policy =>
-                              policy.RequireRole(nameof(MemberRole.Treasurer), nameof(MemberRole.Admin)))
-                          .WithTags("Treasurer");
+            .WithTags("Treasurer")
+            .RequireAuthorization(policy => policy.RequireRole(
+                MemberRole.Treasurer.ToString(),
+                MemberRole.Admin.ToString()));
 
         group.MapGet("/overview", GetOverviewAsync)
-             .Produces<TreasurerOverviewResponse>(StatusCodes.Status200OK)
-             .Produces(StatusCodes.Status403Forbidden);
+            .Produces<TreasurerOverviewResponse>(StatusCodes.Status200OK);
 
         return group;
     }
 
-    private static async Task<IResult> GetOverviewAsync(
-        string? period,
-        CoopDbContext db,
-        CancellationToken ct)
+    private static async Task<IResult> GetOverviewAsync(CoopDbContext db, CancellationToken ct)
     {
-        var availablePeriods = await db.MonthlyDues
-            .AsNoTracking()
-            .Select(d => d.BillingPeriod)
-            .Distinct()
-            .OrderByDescending(p => p)
-            .ToListAsync(ct);
+        var totalExpected = await db.MonthlyDues.SumAsync(d => d.AmountDue, ct);
+        var totalCollected = await db.DuesPayments.SumAsync(p => p.Amount, ct);
 
-        if (availablePeriods.Count == 0)
-        {
-            return Results.Ok(new TreasurerOverviewResponse(
-                SelectedPeriod: period ?? $"{DateTime.UtcNow.Year}-{DateTime.UtcNow.Month:D2}",
-                AvailablePeriods: [],
-                MonthlySummaries: [],
-                MemberDues: []));
-        }
-
-        var selectedPeriod = !string.IsNullOrWhiteSpace(period) && availablePeriods.Contains(period)
-            ? period
-            : availablePeriods[0];
-
-        var summaries = await db.MonthlyDues
-            .AsNoTracking()
-            .GroupBy(d => d.BillingPeriod)
-            .Select(g => new MonthlyCollectionSummaryDto(
-                g.Key,
-                g.Sum(x => x.AmountDue),
-                g.Sum(x => x.AmountPaid),
-                g.Sum(x => x.AmountDue - x.AmountPaid),
-                g.Count(x => x.Status == DueStatus.Paid),
-                g.Count()))
-            .OrderByDescending(s => s.BillingPeriod)
-            .ToListAsync(ct);
-
-        var memberDues = await db.MonthlyDues
-            .AsNoTracking()
-            .Where(d => d.BillingPeriod == selectedPeriod)
-            .OrderBy(d => d.Member.MembershipNumber)
-            .Select(d => new TreasurerMemberDueRowDto(
-                d.Id,
-                d.MemberId,
-                d.Member.MembershipNumber,
-                d.Member.FirstName + " " + d.Member.LastName,
-                d.Member.Email,
-                d.BillingPeriod,
-                d.AmountDue,
-                d.AmountPaid,
-                (DueStatusDto)d.Status,
-                d.DueDate,
-                d.SettledAt))
-            .ToListAsync(ct);
-
-        return Results.Ok(new TreasurerOverviewResponse(
-            SelectedPeriod: selectedPeriod,
-            AvailablePeriods: availablePeriods,
-            MonthlySummaries: summaries,
-            MemberDues: memberDues));
+        return Results.Ok(new TreasurerOverviewResponse(totalExpected, totalCollected));
     }
 }
