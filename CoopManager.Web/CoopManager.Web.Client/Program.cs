@@ -1,22 +1,35 @@
+using CoopManager.Web.Client.Auth;
+using CoopManager.Web.Services;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
-using CoopManager.Web.Services; // Make sure this namespace is accessible to the Client project
 
-// var builder = WebAssemblyHostBuilder.CreateDefault(args);
-// await builder.Build().RunAsync();
+var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
+// 1. Read the API URL from wwwroot/appsettings.json
+var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"]
+                 ?? throw new InvalidOperationException("ApiSettings:BaseUrl is not configured.");
 
- // In CoopManager.Web.Client/Program.cs, you need to register the exact same HttpClient and API services so your pages don't crash when Blazor switches from Server rendering to WebAssembly (Client) rendering.
- // Right now, the client project has no idea what DuesApiClient or AuthApiClient are.
- 
- var builder = WebAssemblyHostBuilder.CreateDefault(args);
+// 2. Register WebAssembly auth state and bearer token handler
+builder.Services.AddAuthorizationCore();
+builder.Services.AddCascadingAuthenticationState();
+builder.Services.AddScoped<WasmJwtAuthenticationStateProvider>();
+builder.Services.AddScoped<AuthenticationStateProvider>(sp =>
+    sp.GetRequiredService<WasmJwtAuthenticationStateProvider>());
+builder.Services.AddTransient<WasmJwtAuthorizationMessageHandler>();
 
-// 1. Read the API URL from the Client's wwwroot/appsettings.json
- var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"] 
-                  ?? throw new InvalidOperationException("ApiSettings:BaseUrl is not configured.");
+// 3. Register named HttpClient with automatic Bearer injection
+builder.Services.AddHttpClient("CoopApi", client =>
+    {
+        client.BaseAddress = new Uri(apiBaseUrl);
+    })
+    .AddHttpMessageHandler<WasmJwtAuthorizationMessageHandler>();
 
-// 2. Register HttpClient and your API clients for WebAssembly
- builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(apiBaseUrl) });
- builder.Services.AddScoped<DuesApiClient>();
- builder.Services.AddScoped<AuthApiClient>();
+builder.Services.AddScoped(sp =>
+    sp.GetRequiredService<IHttpClientFactory>().CreateClient("CoopApi"));
 
- await builder.Build().RunAsync();
+// 4. Register shared API clients
+builder.Services.AddScoped<AuthApiClient>();
+builder.Services.AddScoped<DuesApiClient>();
+builder.Services.AddScoped<TreasurerApiClient>();
+
+await builder.Build().RunAsync();
