@@ -16,8 +16,8 @@ public static class TreasurerEndpoints
         var group = routes.MapGroup("/api/treasurer")
             .WithTags("Treasurer")
             .RequireAuthorization(policy => policy.RequireRole(
-                MemberRole.Treasurer.ToString(),
-                MemberRole.Admin.ToString()));
+                nameof(MemberRole.Treasurer),
+                nameof(MemberRole.Admin)));
 
         group.MapGet("/overview", GetOverviewAsync)
             .Produces<TreasurerOverviewResponse>(StatusCodes.Status200OK);
@@ -29,7 +29,15 @@ public static class TreasurerEndpoints
     {
         var totalExpected = await db.MonthlyDues.SumAsync(d => d.AmountDue, ct);
         var totalCollected = await db.DuesPayments.SumAsync(p => p.Amount, ct);
+        var outstandingBalance = Math.Max(0m, totalExpected - totalCollected);
 
-        return Results.Ok(new TreasurerOverviewResponse(totalExpected, totalCollected));
+        // Pass all 4 constructor parameters expected by TreasurerOverviewResponse.
+        var response = new TreasurerOverviewResponse(
+            totalExpected,
+            totalCollected,
+            outstandingBalance,
+            []);
+
+        return Results.Ok(response);
     }
 }
