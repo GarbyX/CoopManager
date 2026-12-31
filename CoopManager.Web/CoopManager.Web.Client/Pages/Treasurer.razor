@@ -4,6 +4,7 @@
 @using CoopManager.Shared.Contracts
 @using CoopManager.Web.Client.Services
 @using Microsoft.AspNetCore.Authorization
+@implements IDisposable
 @inject TreasurerApiClient TreasurerApi
 
 <PageTitle>Treasurer Overview | CoopManager</PageTitle>
@@ -22,7 +23,7 @@
             <select id="billing-period-select"
                     class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800"
                     value="@_selectedPeriod"
-                    disabled="@_isLoading"
+                    disabled="@(_isLoading || _availablePeriods.Count == 0)"
                     @onchange="OnPeriodChangedAsync">
                 @foreach (var period in _availablePeriods)
                 {
@@ -34,7 +35,7 @@
 
     @if (!string.IsNullOrWhiteSpace(_errorMessage))
     {
-        <div class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
             @_errorMessage
         </div>
     }
@@ -186,6 +187,8 @@
 </div>
 
 @code {
+    private CancellationTokenSource? _loadCts;
+
     private string _selectedPeriod = string.Empty;
     private List<string> _availablePeriods = [];
     private List<MonthlyCollectionSummaryDto> _monthlySummaries = [];
@@ -232,19 +235,30 @@
 
     private async Task LoadOverviewAsync(string? period)
     {
+        _loadCts?.Cancel();
+        _loadCts?.Dispose();
+        var cts = new CancellationTokenSource();
+        _loadCts = cts;
+
         _isLoading = true;
         _errorMessage = null;
 
         try
         {
-            var data = await TreasurerApi.GetOverviewAsync(period);
-            if (data is not null)
+            var data = await TreasurerApi.GetOverviewAsync(period, cts.Token);
+            if (cts.IsCancellationRequested || data is null)
             {
-                _selectedPeriod = data.SelectedPeriod;
-                _availablePeriods = [.. data.AvailablePeriods];
-                _monthlySummaries = [.. data.MonthlySummaries];
-                _memberDues = [.. data.MemberDues];
+                return;
             }
+
+            _selectedPeriod = data.SelectedPeriod;
+            _availablePeriods = [.. data.AvailablePeriods];
+            _monthlySummaries = [.. data.MonthlySummaries];
+            _memberDues = [.. data.MemberDues];
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            // Superseded by a newer period request or component disposal.
         }
         catch (Exception ex)
         {
@@ -252,7 +266,10 @@
         }
         finally
         {
-            _isLoading = false;
+            if (ReferenceEquals(_loadCts, cts))
+            {
+                _isLoading = false;
+            }
         }
     }
 
@@ -263,4 +280,11 @@
         DueStatusDto.Overdue => "bg-red-100 text-red-800",
         _ => "bg-slate-100 text-slate-800"
     };
+
+    public void Dispose()
+    {
+        _loadCts?.Cancel();
+        _loadCts?.Dispose();
+        _loadCts = null;
+    }
 }

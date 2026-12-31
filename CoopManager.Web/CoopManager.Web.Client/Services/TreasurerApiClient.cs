@@ -9,10 +9,10 @@ public sealed class TreasurerApiClient(HttpClient http)
         string? period = null,
         CancellationToken ct = default)
     {
-        var url = string.IsNullOrWhiteSpace(period)
+        var query = string.IsNullOrWhiteSpace(period)
             ? "api/treasurer/overview"
             : $"api/treasurer/overview?period={Uri.EscapeDataString(period)}";
 
-        return await http.GetFromJsonAsync<TreasurerOverviewResponse>(url, ct);
+        return await http.GetFromJsonAsync<TreasurerOverviewResponse>(query, ct);
     }
 }
