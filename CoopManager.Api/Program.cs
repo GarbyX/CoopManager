@@ -2,7 +2,6 @@ using System.Reflection;
 using System.Text;
 using CoopManager.Api.Domain.Entities;
 using CoopManager.Api.Endpoints;
-using CoopManager.Api.Infrastructure.Persistence; // Verify this matches your CoopDbContext namespace
 using CoopManager.Api.Infrastructure.Security;
 using CoopManager.Api.Infrastructure.Seeding;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
