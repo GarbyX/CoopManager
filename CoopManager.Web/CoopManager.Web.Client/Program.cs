@@ -1,4 +1,5 @@
 using CoopManager.Web.Client.Auth;
+using CoopManager.Web.Client.Services;
 using CoopManager.Web.Services;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
