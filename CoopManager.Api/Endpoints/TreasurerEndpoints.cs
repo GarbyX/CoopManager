@@ -1,8 +1,8 @@
 namespace CoopManager.Api.Endpoints;
 
-using CoopManager.Api.Domain;
-using CoopManager.Api.Infrastructure;
-using CoopManager.Shared.Contracts;
+using Domain;
+using Infrastructure;
+using Shared.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 // Backend Treasurer Endpoints (CoopManager.Api/Endpoints/TreasurerEndpoints.cs)
