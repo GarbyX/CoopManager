@@ -1,4 +1,4 @@
-namespace CoopManager.Shared.Contracts;
+namespace CoopManager.Api.Endpoints;
 
 using CoopManager.Api.Domain;
 using CoopManager.Api.Infrastructure;

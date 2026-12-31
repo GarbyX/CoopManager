@@ -9,13 +9,10 @@ using CoopManager.Shared.Contracts;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
-// POST /api/auth/register: Dynamically creates a Member, generates a sequential COOP-YYYY-XXXX membership number, hashes the password, and initializes the member's current monthly due inside a single database transaction.
-// POST /api/auth/login: Verifies credentials and returns LoginResponse (including MustChangePassword).
-// POST /api/auth/change-password: Verifies the authenticated user's current password, blocks password reuse, updates the hash, clears MustChangePassword, and records PasswordChangedAt.
-
 public static class AuthEndpoints
 {
     private const decimal DefaultMonthlyDueAmount = 25_000.00m;
+    private const int MaxRegistrationRetries = 3;
 
     public static RouteGroupBuilder MapAuthEndpoints(this IEndpointRouteBuilder routes)
     {
@@ -47,9 +44,13 @@ public static class AuthEndpoints
         IPasswordHasher<Member> passwordHasher,
         CancellationToken ct)
     {
+        var firstName = request.FirstName.Trim();
+        var lastName = request.LastName.Trim();
         var normalizedEmail = request.Email.Trim().ToLowerInvariant();
-        if (string.IsNullOrWhiteSpace(request.FirstName) ||
-            string.IsNullOrWhiteSpace(request.LastName) ||
+        var phoneNumber = request.PhoneNumber.Trim();
+
+        if (string.IsNullOrWhiteSpace(firstName) ||
+            string.IsNullOrWhiteSpace(lastName) ||
             string.IsNullOrWhiteSpace(normalizedEmail) ||
             string.IsNullOrWhiteSpace(request.Password) ||
             request.Password.Length < 8)
@@ -57,59 +58,81 @@ public static class AuthEndpoints
             return Results.BadRequest("All fields are required and password must be at least 8 characters.");
         }
 
-        var emailExists = await db.Members.AnyAsync(m => m.Email == normalizedEmail, ct);
-        if (emailExists)
+        if (await db.Members.AnyAsync(m => m.Email == normalizedEmail, ct))
         {
             return Results.Conflict("A member with this email address already exists.");
         }
 
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
-
-        var now = DateTimeOffset.UtcNow;
-        var memberCount = await db.Members.CountAsync(ct);
-        var membershipNumber = $"COOP-{now.Year}-{(memberCount + 1):D4}";
-
-        var member = new Member
+        for (var attempt = 1; attempt <= MaxRegistrationRetries; attempt++)
         {
-            MembershipNumber = membershipNumber,
-            FirstName = request.FirstName.Trim(),
-            LastName = request.LastName.Trim(),
-            Email = normalizedEmail,
-            PhoneNumber = request.PhoneNumber.Trim(),
-            Role = MemberRole.Member,
-            IsActive = true,
-            MustChangePassword = false,
-            JoinedAt = now
-        };
-        member.PasswordHash = passwordHasher.HashPassword(member, request.Password);
+            await using var transaction = await db.Database.BeginTransactionAsync(ct);
 
-        // Initialize the new member's current monthly due cycle upon onboarding
-        var billingPeriod = $"{now.Year}-{now.Month:D2}";
-        var lastDay = DateTime.DaysInMonth(now.Year, now.Month);
-        var initialDue = new MonthlyDue
-        {
-            MemberId = member.Id,
-            BillingPeriod = billingPeriod,
-            AmountDue = DefaultMonthlyDueAmount,
-            AmountPaid = 0m,
-            Status = DueStatus.Pending,
-            DueDate = new DateOnly(now.Year, now.Month, Math.Min(28, lastDay)),
-            CreatedAt = now
-        };
+            var now = DateTimeOffset.UtcNow;
+            var existingCount = await db.Members.CountAsync(ct);
+            var sequence = existingCount + attempt;
+            var membershipNumber = $"COOP-{now.Year}-{sequence:D4}";
 
-        db.Members.Add(member);
-        db.MonthlyDues.Add(initialDue);
+            var member = new Member
+            {
+                MembershipNumber = membershipNumber,
+                FirstName = firstName,
+                LastName = lastName,
+                Email = normalizedEmail,
+                PhoneNumber = phoneNumber,
+                Role = MemberRole.Member,
+                IsActive = true,
+                MustChangePassword = false,
+                JoinedAt = now
+            };
+            member.PasswordHash = passwordHasher.HashPassword(member, request.Password);
 
-        await db.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
+            var billingPeriod = $"{now.Year}-{now.Month:D2}";
+            var lastDay = DateTime.DaysInMonth(now.Year, now.Month);
+            var initialDue = new MonthlyDue
+            {
+                Member = member,
+                BillingPeriod = billingPeriod,
+                AmountDue = DefaultMonthlyDueAmount,
+                AmountPaid = 0m,
+                Status = DueStatus.Pending,
+                DueDate = new DateOnly(now.Year, now.Month, Math.Min(28, lastDay)),
+                CreatedAt = now
+            };
 
-        var response = new RegisterMemberResponse(
-            member.Id,
-            member.MembershipNumber,
-            $"{member.FirstName} {member.LastName}",
-            member.Email);
+            db.Members.Add(member);
+            db.MonthlyDues.Add(initialDue);
 
-        return Results.Created($"/api/members/{member.Id}", response);
+            try
+            {
+                await db.SaveChangesAsync(ct);
+                await transaction.CommitAsync(ct);
+
+                var response = new RegisterMemberResponse(
+                    member.Id,
+                    member.MembershipNumber,
+                    $"{member.FirstName} {member.LastName}",
+                    member.Email);
+
+                return Results.Created($"/api/members/{member.Id}", response);
+            }
+            catch (DbUpdateException) when (attempt < MaxRegistrationRetries)
+            {
+                await transaction.RollbackAsync(ct);
+                db.ChangeTracker.Clear();
+
+                if (await db.Members.AnyAsync(m => m.Email == normalizedEmail, ct))
+                {
+                    return Results.Conflict("A member with this email address already exists.");
+                }
+            }
+            catch (DbUpdateException)
+            {
+                await transaction.RollbackAsync(ct);
+                return Results.Conflict("Unable to complete registration due to a conflicting record.");
+            }
+        }
+
+        return Results.Conflict("Unable to generate a unique membership number. Please try again.");
     }
 
     private static async Task<IResult> LoginAsync(
