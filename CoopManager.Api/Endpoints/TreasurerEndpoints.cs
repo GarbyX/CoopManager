@@ -72,7 +72,7 @@ public static class TreasurerEndpoints
 
         var memberDues = dues
             .Where(d => string.Equals(d.BillingPeriod, selectedPeriod, StringComparison.Ordinal))
-            .OrderBy(d => d.Member.FullName, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(d => d.Member.FirstName, StringComparer.OrdinalIgnoreCase)
             .Select(d =>
             {
                 var amountPaid = d.Payments.Sum(p => p.Amount);
@@ -86,7 +86,7 @@ public static class TreasurerEndpoints
                     d.Id,
                     d.MemberId,
                     d.Member.MembershipNumber,
-                    d.Member.FullName,
+                    d.Member.FirstName,
                     d.Member.Email,
                     d.BillingPeriod,
                     d.AmountDue,
