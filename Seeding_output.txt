@@ -1,0 +1,173 @@
+ dotnet run --project CoopManager.Api/CoopManager.Api.csproj --no-launch-profile
+
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (14ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT "MigrationId", "ProductVersion"
+      FROM "__EFMigrationsHistory"
+      ORDER BY "MigrationId";
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (6ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT 1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
+          "MigrationId" character varying(150) NOT NULL,
+          "ProductVersion" character varying(32) NOT NULL,
+          CONSTRAINT "PK___EFMigrationsHistory" PRIMARY KEY ("MigrationId")
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      LOCK TABLE "__EFMigrationsHistory" IN ACCESS EXCLUSIVE MODE
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT "MigrationId", "ProductVersion"
+      FROM "__EFMigrationsHistory"
+      ORDER BY "MigrationId";
+info: Microsoft.EntityFrameworkCore.Migrations[20405]
+      No migrations were applied. The database is already up to date.
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT EXISTS (
+          SELECT 1
+          FROM members AS m)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT EXISTS (
+          SELECT 1
+          FROM members AS m)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (24ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?', @p2='?', @p3='?' (DbType = Boolean), @p4='?' (DbType = DateTime), @p5='?', @p6='?', @p7='?' (DbType = Boolean), @p8='?' (DbType = DateTime), @p9='?', @p10='?', @p11='?' (DbType = Int32), @p12='?' (DbType = Decimal), @p13='?' (DbType = Guid), @p14='?', @p15='?', @p16='?' (DbType = Boolean), @p17='?' (DbType = DateTime), @p18='?', @p19='?', @p20='?' (DbType = Boolean), @p21='?' (DbType = DateTime), @p22='?', @p23='?', @p24='?' (DbType = Int32), @p25='?' (DbType = Decimal), @p26='?' (DbType = Guid), @p27='?', @p28='?', @p29='?' (DbType = Boolean), @p30='?' (DbType = DateTime), @p31='?', @p32='?', @p33='?' (DbType = Boolean), @p34='?' (DbType = DateTime), @p35='?', @p36='?', @p37='?' (DbType = Int32), @p38='?' (DbType = Decimal), @p39='?' (DbType = Guid), @p40='?', @p41='?', @p42='?' (DbType = Boolean), @p43='?' (DbType = DateTime), @p44='?', @p45='?', @p46='?' (DbType = Boolean), @p47='?' (DbType = DateTime), @p48='?', @p49='?', @p50='?' (DbType = Int32), @p51='?' (DbType = Decimal), @p52='?' (DbType = Guid), @p53='?', @p54='?', @p55='?' (DbType = Boolean), @p56='?' (DbType = DateTime), @p57='?', @p58='?', @p59='?' (DbType = Boolean), @p60='?' (DbType = DateTime), @p61='?', @p62='?', @p63='?' (DbType = Int32), @p64='?' (DbType = Decimal), @p65='?' (DbType = Guid), @p66='?', @p67='?', @p68='?' (DbType = Boolean), @p69='?' (DbType = DateTime), @p70='?', @p71='?', @p72='?' (DbType = Boolean), @p73='?' (DbType = DateTime), @p74='?', @p75='?', @p76='?' (DbType = Int32), @p77='?' (DbType = Decimal), @p78='?' (DbType = Guid), @p79='?' (DbType = Decimal), @p80='?' (DbType = Decimal), @p81='?', @p82='?' (DbType = DateTime), @p83='?' (DbType = Date), @p84='?' (DbType = Guid), @p85='?' (DbType = DateTime), @p86='?' (DbType = Int32), @p87='?' (DbType = Guid), @p88='?' (DbType = Decimal), @p89='?' (DbType = Decimal), @p90='?', @p91='?' (DbType = DateTime), @p92='?' (DbType = Date), @p93='?' (DbType = Guid), @p94='?' (DbType = DateTime), @p95='?' (DbType = Int32), @p96='?' (DbType = Guid), @p97='?' (DbType = Decimal), @p98='?' (DbType = Decimal), @p99='?', @p100='?' (DbType = DateTime), @p101='?' (DbType = Date), @p102='?' (DbType = Guid), @p103='?' (DbType = DateTime), @p104='?' (DbType = Int32), @p105='?' (DbType = Guid), @p106='?' (DbType = Decimal), @p107='?' (DbType = Decimal), @p108='?', @p109='?' (DbType = DateTime), @p110='?' (DbType = Date), @p111='?' (DbType = Guid), @p112='?' (DbType = DateTime), @p113='?' (DbType = Int32), @p114='?' (DbType = Guid), @p115='?' (DbType = Decimal), @p116='?' (DbType = Decimal), @p117='?', @p118='?' (DbType = DateTime), @p119='?' (DbType = Date), @p120='?' (DbType = Guid), @p121='?' (DbType = DateTime), @p122='?' (DbType = Int32), @p123='?' (DbType = Guid), @p124='?' (DbType = Decimal), @p125='?' (DbType = Decimal), @p126='?', @p127='?' (DbType = DateTime), @p128='?' (DbType = Date), @p129='?' (DbType = Guid), @p130='?' (DbType = DateTime), @p131='?' (DbType = Int32), @p132='?' (DbType = Guid), @p133='?' (DbType = Decimal), @p134='?' (DbType = Decimal), @p135='?', @p136='?' (DbType = DateTime), @p137='?' (DbType = Date), @p138='?' (DbType = Guid), @p139='?' (DbType = DateTime), @p140='?' (DbType = Int32), @p141='?' (DbType = Guid), @p142='?' (DbType = Decimal), @p143='?' (DbType = Decimal), @p144='?', @p145='?' (DbType = DateTime), @p146='?' (DbType = Date), @p147='?' (DbType = Guid), @p148='?' (DbType = DateTime), @p149='?' (DbType = Int32), @p150='?' (DbType = Guid), @p151='?' (DbType = Decimal), @p152='?' (DbType = Decimal), @p153='?', @p154='?' (DbType = DateTime), @p155='?' (DbType = Date), @p156='?' (DbType = Guid), @p157='?' (DbType = DateTime), @p158='?' (DbType = Int32), @p159='?' (DbType = Guid), @p160='?' (DbType = Decimal), @p161='?' (DbType = Decimal), @p162='?', @p163='?' (DbType = DateTime), @p164='?' (DbType = Date), @p165='?' (DbType = Guid), @p166='?' (DbType = DateTime), @p167='?' (DbType = Int32), @p168='?' (DbType = Guid), @p169='?' (DbType = Decimal), @p170='?' (DbType = Decimal), @p171='?', @p172='?' (DbType = DateTime), @p173='?' (DbType = Date), @p174='?' (DbType = Guid), @p175='?' (DbType = DateTime), @p176='?' (DbType = Int32), @p177='?' (DbType = Guid), @p178='?' (DbType = Decimal), @p179='?' (DbType = Decimal), @p180='?', @p181='?' (DbType = DateTime), @p182='?' (DbType = Date), @p183='?' (DbType = Guid), @p184='?' (DbType = DateTime), @p185='?' (DbType = Int32), @p186='?' (DbType = Guid), @p187='?' (DbType = Decimal), @p188='?' (DbType = Decimal), @p189='?', @p190='?' (DbType = DateTime), @p191='?' (DbType = Date), @p192='?' (DbType = Guid), @p193='?' (DbType = DateTime), @p194='?' (DbType = Int32), @p195='?' (DbType = Guid), @p196='?' (DbType = Decimal), @p197='?' (DbType = Decimal), @p198='?', @p199='?' (DbType = DateTime), @p200='?' (DbType = Date), @p201='?' (DbType = Guid), @p202='?' (DbType = DateTime), @p203='?' (DbType = Int32), @p204='?' (DbType = Guid), @p205='?' (DbType = Decimal), @p206='?' (DbType = Decimal), @p207='?', @p208='?' (DbType = DateTime), @p209='?' (DbType = Date), @p210='?' (DbType = Guid), @p211='?' (DbType = DateTime), @p212='?' (DbType = Int32), @p213='?' (DbType = Guid), @p214='?' (DbType = Decimal), @p215='?' (DbType = Decimal), @p216='?', @p217='?' (DbType = DateTime), @p218='?' (DbType = Date), @p219='?' (DbType = Guid), @p220='?' (DbType = DateTime), @p221='?' (DbType = Int32), @p222='?' (DbType = Guid), @p223='?' (DbType = Decimal), @p224='?' (DbType = Decimal), @p225='?', @p226='?' (DbType = DateTime), @p227='?' (DbType = Date), @p228='?' (DbType = Guid), @p229='?' (DbType = DateTime), @p230='?' (DbType = Int32), @p231='?' (DbType = Guid), @p232='?' (DbType = Decimal), @p233='?' (DbType = Decimal), @p234='?', @p235='?' (DbType = DateTime), @p236='?' (DbType = Date), @p237='?' (DbType = Guid), @p238='?' (DbType = DateTime), @p239='?' (DbType = Int32), @p240='?' (DbType = Guid), @p241='?' (DbType = Decimal), @p242='?' (DbType = Decimal), @p243='?', @p244='?' (DbType = DateTime), @p245='?' (DbType = Date), @p246='?' (DbType = Guid), @p247='?' (DbType = DateTime), @p248='?' (DbType = Int32), @p249='?' (DbType = Guid), @p250='?' (DbType = Decimal), @p251='?' (DbType = Decimal), @p252='?', @p253='?' (DbType = DateTime), @p254='?' (DbType = Date), @p255='?' (DbType = Guid), @p256='?' (DbType = DateTime), @p257='?' (DbType = Int32), @p258='?' (DbType = Guid), @p259='?' (DbType = Decimal), @p260='?' (DbType = Decimal), @p261='?', @p262='?' (DbType = DateTime), @p263='?' (DbType = Date), @p264='?' (DbType = Guid), @p265='?' (DbType = DateTime), @p266='?' (DbType = Int32), @p267='?' (DbType = Guid), @p268='?' (DbType = Decimal), @p269='?' (DbType = Decimal), @p270='?', @p271='?' (DbType = DateTime), @p272='?' (DbType = Date), @p273='?' (DbType = Guid), @p274='?' (DbType = DateTime), @p275='?' (DbType = Int32), @p276='?' (DbType = Guid), @p277='?' (DbType = Decimal), @p278='?' (DbType = Decimal), @p279='?', @p280='?' (DbType = DateTime), @p281='?' (DbType = Date), @p282='?' (DbType = Guid), @p283='?' (DbType = DateTime), @p284='?' (DbType = Int32), @p285='?' (DbType = Guid), @p286='?' (DbType = Decimal), @p287='?' (DbType = Decimal), @p288='?', @p289='?' (DbType = DateTime), @p290='?' (DbType = Date), @p291='?' (DbType = Guid), @p292='?' (DbType = DateTime), @p293='?' (DbType = Int32), @p294='?' (DbType = Guid), @p295='?' (DbType = Decimal), @p296='?' (DbType = Guid), @p297='?' (DbType = Int32), @p298='?' (DbType = Guid), @p299='?', @p300='?' (DbType = DateTime), @p301='?', @p302='?' (DbType = Guid), @p303='?' (DbType = Decimal), @p304='?' (DbType = Guid), @p305='?' (DbType = Int32), @p306='?' (DbType = Guid), @p307='?', @p308='?' (DbType = DateTime), @p309='?', @p310='?' (DbType = Guid), @p311='?' (DbType = Decimal), @p312='?' (DbType = Guid), @p313='?' (DbType = Int32), @p314='?' (DbType = Guid), @p315='?', @p316='?' (DbType = DateTime), @p317='?', @p318='?' (DbType = Guid), @p319='?' (DbType = Decimal), @p320='?' (DbType = Guid), @p321='?' (DbType = Int32), @p322='?' (DbType = Guid), @p323='?', @p324='?' (DbType = DateTime), @p325='?', @p326='?' (DbType = Guid), @p327='?' (DbType = Decimal), @p328='?' (DbType = Guid), @p329='?' (DbType = Int32), @p330='?' (DbType = Guid), @p331='?', @p332='?' (DbType = DateTime), @p333='?', @p334='?' (DbType = Guid), @p335='?' (DbType = Decimal), @p336='?' (DbType = Guid), @p337='?' (DbType = Int32), @p338='?' (DbType = Guid), @p339='?', @p340='?' (DbType = DateTime), @p341='?', @p342='?' (DbType = Guid), @p343='?' (DbType = Decimal), @p344='?' (DbType = Guid), @p345='?' (DbType = Int32), @p346='?' (DbType = Guid), @p347='?', @p348='?' (DbType = DateTime), @p349='?', @p350='?' (DbType = Guid), @p351='?' (DbType = Decimal), @p352='?' (DbType = Guid), @p353='?' (DbType = Int32), @p354='?' (DbType = Guid), @p355='?', @p356='?' (DbType = DateTime), @p357='?', @p358='?' (DbType = Guid), @p359='?' (DbType = Decimal), @p360='?' (DbType = Guid), @p361='?' (DbType = Int32), @p362='?' (DbType = Guid), @p363='?', @p364='?' (DbType = DateTime), @p365='?', @p366='?' (DbType = Guid), @p367='?' (DbType = Decimal), @p368='?' (DbType = Guid), @p369='?' (DbType = Int32), @p370='?' (DbType = Guid), @p371='?', @p372='?' (DbType = DateTime), @p373='?', @p374='?' (DbType = Guid), @p375='?' (DbType = Decimal), @p376='?' (DbType = Guid), @p377='?' (DbType = Int32), @p378='?' (DbType = Guid), @p379='?', @p380='?' (DbType = DateTime), @p381='?', @p382='?' (DbType = Guid), @p383='?' (DbType = Decimal), @p384='?' (DbType = Guid), @p385='?' (DbType = Int32), @p386='?' (DbType = Guid), @p387='?', @p388='?' (DbType = DateTime), @p389='?', @p390='?' (DbType = Guid), @p391='?' (DbType = Decimal), @p392='?' (DbType = Guid), @p393='?' (DbType = Int32), @p394='?' (DbType = Guid), @p395='?', @p396='?' (DbType = DateTime), @p397='?', @p398='?' (DbType = Guid), @p399='?' (DbType = Decimal), @p400='?' (DbType = Guid), @p401='?' (DbType = Int32), @p402='?' (DbType = Guid), @p403='?', @p404='?' (DbType = DateTime), @p405='?', @p406='?' (DbType = Guid), @p407='?' (DbType = Decimal), @p408='?' (DbType = Guid), @p409='?' (DbType = Int32), @p410='?' (DbType = Guid), @p411='?', @p412='?' (DbType = DateTime), @p413='?', @p414='?' (DbType = Guid), @p415='?' (DbType = Decimal), @p416='?' (DbType = Guid), @p417='?' (DbType = Int32), @p418='?' (DbType = Guid), @p419='?', @p420='?' (DbType = DateTime), @p421='?', @p422='?' (DbType = Guid), @p423='?' (DbType = Decimal), @p424='?' (DbType = Guid), @p425='?' (DbType = Int32), @p426='?' (DbType = Guid), @p427='?', @p428='?' (DbType = DateTime), @p429='?', @p430='?' (DbType = Guid), @p431='?' (DbType = Decimal), @p432='?' (DbType = Guid), @p433='?' (DbType = Int32), @p434='?' (DbType = Guid), @p435='?', @p436='?' (DbType = DateTime), @p437='?', @p438='?' (DbType = Guid), @p439='?' (DbType = Decimal), @p440='?' (DbType = Guid), @p441='?' (DbType = Int32), @p442='?' (DbType = Guid), @p443='?', @p444='?' (DbType = DateTime), @p445='?'], CommandType='Text', CommandTimeout='30']
+      INSERT INTO members ("Id", "Email", "FirstName", "IsActive", "JoinedAt", "LastName", "MembershipNumber", "MustChangePassword", "PasswordChangedAt", "PasswordHash", "PhoneNumber", "Role", "TotalContributions")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12);
+      INSERT INTO members ("Id", "Email", "FirstName", "IsActive", "JoinedAt", "LastName", "MembershipNumber", "MustChangePassword", "PasswordChangedAt", "PasswordHash", "PhoneNumber", "Role", "TotalContributions")
+      VALUES (@p13, @p14, @p15, @p16, @p17, @p18, @p19, @p20, @p21, @p22, @p23, @p24, @p25);
+      INSERT INTO members ("Id", "Email", "FirstName", "IsActive", "JoinedAt", "LastName", "MembershipNumber", "MustChangePassword", "PasswordChangedAt", "PasswordHash", "PhoneNumber", "Role", "TotalContributions")
+      VALUES (@p26, @p27, @p28, @p29, @p30, @p31, @p32, @p33, @p34, @p35, @p36, @p37, @p38);
+      INSERT INTO members ("Id", "Email", "FirstName", "IsActive", "JoinedAt", "LastName", "MembershipNumber", "MustChangePassword", "PasswordChangedAt", "PasswordHash", "PhoneNumber", "Role", "TotalContributions")
+      VALUES (@p39, @p40, @p41, @p42, @p43, @p44, @p45, @p46, @p47, @p48, @p49, @p50, @p51);
+      INSERT INTO members ("Id", "Email", "FirstName", "IsActive", "JoinedAt", "LastName", "MembershipNumber", "MustChangePassword", "PasswordChangedAt", "PasswordHash", "PhoneNumber", "Role", "TotalContributions")
+      VALUES (@p52, @p53, @p54, @p55, @p56, @p57, @p58, @p59, @p60, @p61, @p62, @p63, @p64);
+      INSERT INTO members ("Id", "Email", "FirstName", "IsActive", "JoinedAt", "LastName", "MembershipNumber", "MustChangePassword", "PasswordChangedAt", "PasswordHash", "PhoneNumber", "Role", "TotalContributions")
+      VALUES (@p65, @p66, @p67, @p68, @p69, @p70, @p71, @p72, @p73, @p74, @p75, @p76, @p77);
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p78, @p79, @p80, @p81, @p82, @p83, @p84, @p85, @p86)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p87, @p88, @p89, @p90, @p91, @p92, @p93, @p94, @p95)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p96, @p97, @p98, @p99, @p100, @p101, @p102, @p103, @p104)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p105, @p106, @p107, @p108, @p109, @p110, @p111, @p112, @p113)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p114, @p115, @p116, @p117, @p118, @p119, @p120, @p121, @p122)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p123, @p124, @p125, @p126, @p127, @p128, @p129, @p130, @p131)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p132, @p133, @p134, @p135, @p136, @p137, @p138, @p139, @p140)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p141, @p142, @p143, @p144, @p145, @p146, @p147, @p148, @p149)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p150, @p151, @p152, @p153, @p154, @p155, @p156, @p157, @p158)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p159, @p160, @p161, @p162, @p163, @p164, @p165, @p166, @p167)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p168, @p169, @p170, @p171, @p172, @p173, @p174, @p175, @p176)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p177, @p178, @p179, @p180, @p181, @p182, @p183, @p184, @p185)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p186, @p187, @p188, @p189, @p190, @p191, @p192, @p193, @p194)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p195, @p196, @p197, @p198, @p199, @p200, @p201, @p202, @p203)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p204, @p205, @p206, @p207, @p208, @p209, @p210, @p211, @p212)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p213, @p214, @p215, @p216, @p217, @p218, @p219, @p220, @p221)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p222, @p223, @p224, @p225, @p226, @p227, @p228, @p229, @p230)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p231, @p232, @p233, @p234, @p235, @p236, @p237, @p238, @p239)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p240, @p241, @p242, @p243, @p244, @p245, @p246, @p247, @p248)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p249, @p250, @p251, @p252, @p253, @p254, @p255, @p256, @p257)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p258, @p259, @p260, @p261, @p262, @p263, @p264, @p265, @p266)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p267, @p268, @p269, @p270, @p271, @p272, @p273, @p274, @p275)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p276, @p277, @p278, @p279, @p280, @p281, @p282, @p283, @p284)
+      RETURNING xmin;
+      INSERT INTO monthly_dues ("Id", "AmountDue", "AmountPaid", "BillingPeriod", "CreatedAt", "DueDate", "MemberId", "SettledAt", "Status")
+      VALUES (@p285, @p286, @p287, @p288, @p289, @p290, @p291, @p292, @p293)
+      RETURNING xmin;
+      INSERT INTO dues_payments ("Id", "Amount", "MemberId", "Method", "MonthlyDueId", "Notes", "PaidAt", "PaymentReference")
+      VALUES (@p294, @p295, @p296, @p297, @p298, @p299, @p300, @p301);
+      INSERT INTO dues_payments ("Id", "Amount", "MemberId", "Method", "MonthlyDueId", "Notes", "PaidAt", "PaymentReference")
+      VALUES (@p302, @p303, @p304, @p305, @p306, @p307, @p308, @p309);
+      INSERT INTO dues_payments ("Id", "Amount", "MemberId", "Method", "MonthlyDueId", "Notes", "PaidAt", "PaymentReference")
+      VALUES (@p310, @p311, @p312, @p313, @p314, @p315, @p316, @p317);
+      INSERT INTO dues_payments ("Id", "Amount", "MemberId", "Method", "MonthlyDueId", "Notes", "PaidAt", "PaymentReference")
+      VALUES (@p318, @p319, @p320, @p321, @p322, @p323, @p324, @p325);
+      INSERT INTO dues_payments ("Id", "Amount", "MemberId", "Method", "MonthlyDueId", "Notes", "PaidAt", "PaymentReference")
+      VALUES (@p326, @p327, @p328, @p329, @p330, @p331, @p332, @p333);
+      INSERT INTO dues_payments ("Id", "Amount", "MemberId", "Method", "MonthlyDueId", "Notes", "PaidAt", "PaymentReference")
+      VALUES (@p334, @p335, @p336, @p337, @p338, @p339, @p340, @p341);
+      INSERT INTO dues_payments ("Id", "Amount", "MemberId", "Method", "MonthlyDueId", "Notes", "PaidAt", "PaymentReference")
+      VALUES (@p342, @p343, @p344, @p345, @p346, @p347, @p348, @p349);
+      INSERT INTO dues_payments ("Id", "Amount", "MemberId", "Method", "MonthlyDueId", "Notes", "PaidAt", "PaymentReference")
+      VALUES (@p350, @p351, @p352, @p353, @p354, @p355, @p356, @p357);
+      INSERT INTO dues_payments ("Id", "Amount", "MemberId", "Method", "MonthlyDueId", "Notes", "PaidAt", "PaymentReference")
+      VALUES (@p358, @p359, @p360, @p361, @p362, @p363, @p364, @p365);
+      INSERT INTO dues_payments ("Id", "Amount", "MemberId", "Method", "MonthlyDueId", "Notes", "PaidAt", "PaymentReference")
+      VALUES (@p366, @p367, @p368, @p369, @p370, @p371, @p372, @p373);
+      INSERT INTO dues_payments ("Id", "Amount", "MemberId", "Method", "MonthlyDueId", "Notes", "PaidAt", "PaymentReference")
+      VALUES (@p374, @p375, @p376, @p377, @p378, @p379, @p380, @p381);
+      INSERT INTO dues_payments ("Id", "Amount", "MemberId", "Method", "MonthlyDueId", "Notes", "PaidAt", "PaymentReference")
+      VALUES (@p382, @p383, @p384, @p385, @p386, @p387, @p388, @p389);
+      INSERT INTO dues_payments ("Id", "Amount", "MemberId", "Method", "MonthlyDueId", "Notes", "PaidAt", "PaymentReference")
+      VALUES (@p390, @p391, @p392, @p393, @p394, @p395, @p396, @p397);
+      INSERT INTO dues_payments ("Id", "Amount", "MemberId", "Method", "MonthlyDueId", "Notes", "PaidAt", "PaymentReference")
+      VALUES (@p398, @p399, @p400, @p401, @p402, @p403, @p404, @p405);
+      INSERT INTO dues_payments ("Id", "Amount", "MemberId", "Method", "MonthlyDueId", "Notes", "PaidAt", "PaymentReference")
+      VALUES (@p406, @p407, @p408, @p409, @p410, @p411, @p412, @p413);
+      INSERT INTO dues_payments ("Id", "Amount", "MemberId", "Method", "MonthlyDueId", "Notes", "PaidAt", "PaymentReference")
+      VALUES (@p414, @p415, @p416, @p417, @p418, @p419, @p420, @p421);
+      INSERT INTO dues_payments ("Id", "Amount", "MemberId", "Method", "MonthlyDueId", "Notes", "PaidAt", "PaymentReference")
+      VALUES (@p422, @p423, @p424, @p425, @p426, @p427, @p428, @p429);
+      INSERT INTO dues_payments ("Id", "Amount", "MemberId", "Method", "MonthlyDueId", "Notes", "PaidAt", "PaymentReference")
+      VALUES (@p430, @p431, @p432, @p433, @p434, @p435, @p436, @p437);
+      INSERT INTO dues_payments ("Id", "Amount", "MemberId", "Method", "MonthlyDueId", "Notes", "PaidAt", "PaymentReference")
+      VALUES (@p438, @p439, @p440, @p441, @p442, @p443, @p444, @p445);
+info: CoopManager.Api.Infrastructure.Seeding.CoopDemoSeeder[0]
+      Seeded 6 cooperative members, 24 monthly dues, and 19 payment receipts.
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5000
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /Users/gm/RiderProjects/CoopManager/CoopManager.Api
+
+

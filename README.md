@@ -125,6 +125,29 @@ dotnet run --project CoopManager.Web
 
 ---
 
+### 4. Local PostgreSQL & Migrations
+ 
+- Local Postgres over Docker: If PostgreSQL is already active on localhost:5432, you don't need Docker for the database. Create coopmanager (CREATE DATABASE coopmanager;) and point ConnectionStrings__DefaultConnection to it.
+
+- Avoid psql \l version mismatches: If a newer client hits an older server with column d.daticulocale does not exist, list databases via SQL (SELECT datname FROM pg_database WHERE datistemplate = false;) instead.
+
+- EF Core Design & InitialCreate: CoopManager.Api needs Microsoft.EntityFrameworkCore.Design (10.0.*). In zsh, quote wildcard versions (--version '10.0.*') to prevent globbing errors, and keep dotnet ef migrations add InitialCreate on a single line without stray backslashes.
+
+### Seeding & Npgsql Gotchas
+- Demo password required: CoopDemoSeeder aborts on an empty database unless DemoSeed:DefaultPassword or DEMO_SEED_PASSWORD is set, keeping credentials out of source.
+
+- Execution strategy & retries: NpgsqlRetryingExecutionStrategy rejects standalone user-initiated transactions. Wrap the idempotency check, entity setup, BeginTransactionAsync, SaveChangesAsync, and CommitAsync in CreateExecutionStrategy().ExecuteAsync(...), and clear the change tracker before retrying so duplicate keys or drifted sequences don't occur.
+
+- UTC timestamps (timestamptz): Npgsql requires Offset = 0 for DateTimeOffset writes to timestamp with time zone. Keep seeded timestamps (baseTimestamp, paidTimestamp, CreatedAt, PaidAt) on TimeSpan.Zero (UTC) instead of local WAT (+01:00).
+
+---
+
+export ASPNETCORE_URLS='http://localhost:5000'
+export DEMO_SEED_PASSWORD='<DEMO_PASSWORD>'
+dotnet ef database update --project CoopManager.Api/CoopManager.Api.csproj --startup-project CoopManager.Api/CoopManager.Api.csproj
+dotnet run --project CoopManager.Api/CoopManager.Api.csproj --no-launch-profile
+---
+
 ## Demo Accounts
 
 Use the password configured in `DEMO_SEED_PASSWORD` inside your `.env` file to test each role workflow:
