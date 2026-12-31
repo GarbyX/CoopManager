@@ -3,6 +3,7 @@ using CoopManager.Web.Services;
 using CoopManager.Web.Client.Pages;
 using CoopManager.Web.Components;
 using Microsoft.AspNetCore.Components.Authorization;
+using CoopManager.Web.Client.Services;
 
 // 1. Create the builder FIRST
 var builder = WebApplication.CreateBuilder(args);
