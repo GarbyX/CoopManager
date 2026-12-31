@@ -1,12 +1,13 @@
 using System.Net.Http.Json;
 using CoopManager.Shared.Contracts;
-using CoopManager.Web.Auth;
+using CoopManager.Web.Client.Auth;
+using Microsoft.AspNetCore.Components.Authorization;
 
-namespace CoopManager.Web.Services;
+namespace CoopManager.Web.Client.Services;
 
 public sealed class AuthApiClient(
     HttpClient http,
-    JwtAuthenticationStateProvider authStateProvider)
+    AuthenticationStateProvider authStateProvider)
 {
     public async Task<AuthActionResult> RegisterAsync(RegisterMemberModel model, CancellationToken ct = default)
     {
@@ -45,7 +46,11 @@ public sealed class AuthApiClient(
             return new LoginResult(false, "Authentication server returned an empty token.");
         }
 
-        await authStateProvider.SetTokenAsync(authPayload.AccessToken);
+        if (authStateProvider is WasmJwtAuthenticationStateProvider wasmProvider)
+        {
+            await wasmProvider.SetTokenAsync(authPayload.AccessToken);
+        }
+
         return new LoginResult(true, "Signed in successfully.", authPayload.MustChangePassword);
     }
 
@@ -63,5 +68,11 @@ public sealed class AuthApiClient(
         return new AuthActionResult(false, string.IsNullOrWhiteSpace(error) ? "Unable to change password." : error);
     }
 
-    public async Task LogoutAsync() => await authStateProvider.ClearTokenAsync();
+    public async Task LogoutAsync()
+    {
+        if (authStateProvider is WasmJwtAuthenticationStateProvider wasmProvider)
+        {
+            await wasmProvider.ClearTokenAsync();
+        }
+    }
 }
