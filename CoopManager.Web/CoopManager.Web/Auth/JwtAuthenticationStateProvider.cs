@@ -3,10 +3,12 @@ namespace CoopManager.Web.Auth;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
+using CoopManager.Web.Client.Auth;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 
-public sealed class JwtAuthenticationStateProvider(ProtectedLocalStorage storage) : AuthenticationStateProvider
+public sealed class JwtAuthenticationStateProvider(ProtectedLocalStorage storage)
+    : AuthenticationStateProvider, IJwtTokenStore
 {
     private const string TokenStorageKey = "coop_jwt_access_token";
 

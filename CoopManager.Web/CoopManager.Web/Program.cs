@@ -1,4 +1,5 @@
 using CoopManager.Web.Auth;
+using CoopManager.Web.Client.Auth;
 using CoopManager.Web.Client.Services;
 using CoopManager.Web.Components;
 using CoopManager.Web.Services;
@@ -17,6 +18,8 @@ builder.Services.AddRazorComponents()
 builder.Services.AddAuthorizationCore();
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<JwtAuthenticationStateProvider>();
+builder.Services.AddScoped<IJwtTokenStore>(sp =>
+    sp.GetRequiredService<JwtAuthenticationStateProvider>());
 builder.Services.AddScoped<AuthenticationStateProvider>(sp =>
     sp.GetRequiredService<JwtAuthenticationStateProvider>());
 builder.Services.AddTransient<JwtAuthorizationMessageHandler>();

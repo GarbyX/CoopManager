@@ -6,7 +6,8 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.JSInterop;
 
-public sealed class WasmJwtAuthenticationStateProvider(IJSRuntime jsRuntime) : AuthenticationStateProvider
+public sealed class WasmJwtAuthenticationStateProvider(IJSRuntime jsRuntime)
+    : AuthenticationStateProvider, IJwtTokenStore
 {
     private const string TokenStorageKey = "coop_jwt_access_token";
     private static readonly ClaimsPrincipal AnonymousPrincipal = new(new ClaimsIdentity());

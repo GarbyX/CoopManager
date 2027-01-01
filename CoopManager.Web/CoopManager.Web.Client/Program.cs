@@ -14,6 +14,8 @@ var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"]
 builder.Services.AddAuthorizationCore();
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<WasmJwtAuthenticationStateProvider>();
+builder.Services.AddScoped<IJwtTokenStore>(sp =>
+    sp.GetRequiredService<WasmJwtAuthenticationStateProvider>());
 builder.Services.AddScoped<AuthenticationStateProvider>(sp =>
     sp.GetRequiredService<WasmJwtAuthenticationStateProvider>());
 builder.Services.AddTransient<WasmJwtAuthorizationMessageHandler>();

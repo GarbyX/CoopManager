@@ -1,7 +1,9 @@
 @page "/login"
 @using CoopManager.Shared.Contracts
 @using CoopManager.Web.Services
+@using Microsoft.JSInterop
 @inject AuthApiClient AuthApi
+@inject ILogger<Login> Logger
 @inject NavigationManager Navigation
 
 <PageTitle>Sign In | CoopManager</PageTitle>
@@ -88,6 +90,21 @@
             }
 
             Navigation.NavigateTo(result.MustChangePassword ? "/account/change-password" : "/dues");
+        }
+        catch (HttpRequestException ex)
+        {
+            Logger.LogWarning(ex, "Sign-in request could not reach the authentication API.");
+            _errorMessage = "Unable to reach the sign-in service. Check your connection and try again.";
+        }
+        catch (OperationCanceledException ex)
+        {
+            Logger.LogWarning(ex, "Sign-in request timed out or was canceled.");
+            _errorMessage = "The sign-in request timed out. Please try again.";
+        }
+        catch (JSException ex)
+        {
+            Logger.LogError(ex, "Sign-in succeeded but the authentication token could not be stored.");
+            _errorMessage = "Your sign-in session could not be saved. Reload the page and try again.";
         }
         finally
         {
