@@ -31,6 +31,7 @@ builder.Services.AddScoped(sp =>
 // 4. Register shared API clients
 builder.Services.AddScoped<AuthApiClient>();
 builder.Services.AddScoped<DuesApiClient>();
+builder.Services.AddScoped<ProfileApiClient>();
 builder.Services.AddScoped<TreasurerApiClient>();
 
 await builder.Build().RunAsync();

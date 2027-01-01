@@ -1,0 +1,294 @@
+@page "/account/profile"
+@attribute [Authorize]
+@using CoopManager.Shared.Contracts
+@using CoopManager.Web.Client.Services
+@using Microsoft.AspNetCore.Authorization
+@inject ProfileApiClient ProfileApi
+@inject ILogger<EditProfile> Logger
+
+<PageTitle>Edit Profile | CoopManager</PageTitle>
+
+<section class="profile-page">
+    <header class="profile-page-heading">
+        <div>
+            <h1>Edit your profile</h1>
+            <p>Update your member details, avatar, and preferred currency display.</p>
+        </div>
+        @if (_profile is not null)
+        {
+            <div class="profile-member-id">
+                <span>Membership ID</span>
+                <strong>@_profile.MembershipNumber</strong>
+            </div>
+        }
+    </header>
+
+    @if (_isLoading)
+    {
+        <section class="profile-card" role="status">Loading your profile...</section>
+    }
+    else if (!string.IsNullOrWhiteSpace(_loadError))
+    {
+        <section class="profile-card" role="alert">
+            <p class="profile-error">@_loadError</p>
+            <a href="/login">Return to sign in</a>
+        </section>
+    }
+    else
+    {
+        @if (!string.IsNullOrWhiteSpace(_message))
+        {
+            <p class="@(_messageIsError ? "profile-feedback profile-error" : "profile-feedback profile-success")"
+               role="@(_messageIsError ? "alert" : "status")">
+                @_message
+            </p>
+        }
+
+        <EditForm Model="_model" OnValidSubmit="SaveProfileAsync" FormName="EditProfileForm">
+            <DataAnnotationsValidator />
+
+            <div class="profile-layout">
+                <section class="profile-card profile-identity">
+                    <h2>Profile photo</h2>
+                    <p class="profile-help">Choose a photo or use one of the outline avatars below.</p>
+
+                    <div class="profile-photo-preview">
+                        <AvatarDisplay Style="_model.AvatarStyle"
+                                       ImageDataUrl="@_avatarDataUrl"
+                                       SizeClass="profile-avatar-large" />
+                    </div>
+
+                    <label class="profile-upload-label" for="profile-photo">Upload a profile photo</label>
+                    <InputFile id="profile-photo"
+                               OnChange="UploadAvatarAsync"
+                               accept="image/png,image/jpeg,image/webp" />
+                    <p class="profile-help">
+                        Use PNG, JPEG, or WebP images up to 2 MB. Photos are stored with your account.
+                    </p>
+                    @if (_avatarDataUrl is not null)
+                    {
+                        <button type="button"
+                                class="profile-secondary-button"
+                                disabled="@_isUploading"
+                                @onclick="RemoveAvatarAsync">
+                            Use selected outline avatar
+                        </button>
+                    }
+
+                    <fieldset class="avatar-picker">
+                        <legend>Default outline avatar</legend>
+                        <div class="avatar-options">
+                            @foreach (var style in AvatarOptions)
+                            {
+                                <button type="button"
+                                        class="avatar-option @(style == _model.AvatarStyle ? "avatar-option-selected" : null)"
+                                        aria-pressed="@(style == _model.AvatarStyle)"
+                                        @onclick="() => _model.AvatarStyle = style">
+                                    <AvatarDisplay Style="style" SizeClass="avatar-option-image" />
+                                    <span>@GetAvatarLabel(style)</span>
+                                </button>
+                            }
+                        </div>
+                    </fieldset>
+                </section>
+
+                <section class="profile-card profile-details">
+                    <h2>Member details</h2>
+                    <p class="profile-help">Your name and contact number appear on your cooperative records.</p>
+
+                    <div class="profile-form-grid">
+                        <div>
+                            <label for="profile-first-name">First name</label>
+                            <InputText id="profile-first-name"
+                                       autocomplete="given-name"
+                                       maxlength="100"
+                                       @bind-Value="_model.FirstName" />
+                            <ValidationMessage For="() => _model.FirstName" />
+                        </div>
+                        <div>
+                            <label for="profile-last-name">Last name</label>
+                            <InputText id="profile-last-name"
+                                       autocomplete="family-name"
+                                       maxlength="100"
+                                       @bind-Value="_model.LastName" />
+                            <ValidationMessage For="() => _model.LastName" />
+                        </div>
+                        <div>
+                            <label for="profile-email">Email address</label>
+                            <input id="profile-email" type="email" value="@_profile?.Email" readonly />
+                            <span class="profile-help">Email changes are not available here.</span>
+                        </div>
+                        <div>
+                            <label for="profile-phone">Phone number</label>
+                            <InputText id="profile-phone"
+                                       type="tel"
+                                       autocomplete="tel"
+                                       maxlength="32"
+                                       @bind-Value="_model.PhoneNumber" />
+                            <ValidationMessage For="() => _model.PhoneNumber" />
+                        </div>
+                    </div>
+
+                    <div class="currency-setting">
+                        <label for="profile-currency">Currency display</label>
+                        <InputSelect id="profile-currency" @bind-Value="_model.CurrencyCode">
+                            @foreach (var option in CurrencyCatalog.Options)
+                            {
+                                <option value="@option.Code">@option.Name (@option.Code)</option>
+                            }
+                        </InputSelect>
+                        <p class="profile-help">
+                            This changes the currency format shown for your balances. It does not convert amounts
+                            or change recorded dues and payments.
+                        </p>
+                    </div>
+
+                    <div class="profile-actions">
+                        <button type="submit" class="profile-save-button" disabled="@(_isSaving || _isUploading)">
+                            @(_isSaving ? "Saving..." : "Save profile")
+                        </button>
+                        <a href="/dues">Cancel</a>
+                    </div>
+                </section>
+            </div>
+        </EditForm>
+    }
+</section>
+
+@code {
+    private const long MaxAvatarBytes = 2 * 1024 * 1024;
+    private static readonly ProfileAvatarStyle[] AvatarOptions = Enum.GetValues<ProfileAvatarStyle>();
+
+    private readonly EditMemberProfileModel _model = new();
+    private MemberProfileResponse? _profile;
+    private string? _avatarDataUrl;
+    private string? _message;
+    private string? _loadError;
+    private bool _messageIsError;
+    private bool _isLoading = true;
+    private bool _isSaving;
+    private bool _isUploading;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _profile = await ProfileApi.GetProfileAsync();
+            _model.FirstName = _profile.FirstName;
+            _model.LastName = _profile.LastName;
+            _model.PhoneNumber = _profile.PhoneNumber;
+            _model.AvatarStyle = _profile.AvatarStyle;
+            _model.CurrencyCode = _profile.CurrencyCode;
+            _avatarDataUrl = await ProfileApi.GetAvatarDataUrlAsync();
+        }
+        catch (HttpRequestException ex)
+        {
+            Logger.LogWarning(ex, "Unable to load the signed-in member profile.");
+            _loadError = ex.StatusCode == System.Net.HttpStatusCode.Unauthorized
+                ? "Your session has expired. Sign in again to edit your profile."
+                : "We couldn't load your profile. Please return to sign in and try again.";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task SaveProfileAsync()
+    {
+        _isSaving = true;
+        _message = null;
+        try
+        {
+            _profile = await ProfileApi.UpdateProfileAsync(_model);
+            _message = "Your profile has been saved.";
+            _messageIsError = false;
+        }
+        catch (HttpRequestException ex)
+        {
+            Logger.LogWarning(ex, "Unable to save the signed-in member profile.");
+            _message = ex.StatusCode == System.Net.HttpStatusCode.Unauthorized
+                ? "Your session has expired. Sign in again and retry."
+                : ex.Message;
+            _messageIsError = true;
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private async Task UploadAvatarAsync(InputFileChangeEventArgs args)
+    {
+        var file = args.File;
+        if (file.Size is <= 0 or > MaxAvatarBytes)
+        {
+            _message = "Choose an image no larger than 2 MB.";
+            _messageIsError = true;
+            return;
+        }
+
+        _isUploading = true;
+        _message = null;
+        try
+        {
+            await using var stream = file.OpenReadStream(MaxAvatarBytes);
+            await ProfileApi.UploadAvatarAsync(stream, file.ContentType);
+            _avatarDataUrl = await ProfileApi.GetAvatarDataUrlAsync();
+            _message = "Your profile photo has been uploaded.";
+            _messageIsError = false;
+        }
+        catch (HttpRequestException ex)
+        {
+            Logger.LogWarning(ex, "Unable to upload a member profile photo.");
+            _message = ex.StatusCode == System.Net.HttpStatusCode.Unauthorized
+                ? "Your session has expired. Sign in again and retry."
+                : ex.Message;
+            _messageIsError = true;
+        }
+        catch (IOException ex)
+        {
+            Logger.LogWarning(ex, "The selected profile photo could not be read.");
+            _message = "The selected image could not be read. Choose another file and try again.";
+            _messageIsError = true;
+        }
+        finally
+        {
+            _isUploading = false;
+        }
+    }
+
+    private async Task RemoveAvatarAsync()
+    {
+        _isUploading = true;
+        _message = null;
+        try
+        {
+            await ProfileApi.DeleteAvatarAsync();
+            _avatarDataUrl = null;
+            _message = "Your outline avatar is now active.";
+            _messageIsError = false;
+        }
+        catch (HttpRequestException ex)
+        {
+            Logger.LogWarning(ex, "Unable to remove a member profile photo.");
+            _message = ex.StatusCode == System.Net.HttpStatusCode.Unauthorized
+                ? "Your session has expired. Sign in again and retry."
+                : ex.Message;
+            _messageIsError = true;
+        }
+        finally
+        {
+            _isUploading = false;
+        }
+    }
+
+    private static string GetAvatarLabel(ProfileAvatarStyle style) => style switch
+    {
+        ProfileAvatarStyle.MaleOne => "Male 1",
+        ProfileAvatarStyle.MaleTwo => "Male 2",
+        ProfileAvatarStyle.FemaleOne => "Female 1",
+        ProfileAvatarStyle.FemaleTwo => "Female 2",
+        _ => "Undisclosed"
+    };
+}

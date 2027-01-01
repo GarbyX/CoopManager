@@ -276,6 +276,23 @@ All seeded demo accounts share one password: use `DemoSeed:DefaultPassword` in
 | `amina.bello@coopdemo.ng` | `Treasurer` | Access to `/treasurer` monthly collection totals & member status filters |
 | `chinedu.okafor@coopdemo.ng` | `Admin` | Full administrative and treasurer visibility |
 
+## Member Profile
+
+After signing in, open **Profile** in the navigation to edit your first name,
+last name, and phone number. Email address and membership number are read-only.
+
+The profile page offers five outline avatar choices: two blue male styles, two
+pink female styles, and one neutral undisclosed style. To use a photo instead,
+select a PNG, JPEG, or WebP image no larger than 2 MB. The API checks the image
+signature and stores it in PostgreSQL with the member account. Use **Use
+selected outline avatar** to remove the uploaded photo and return to the chosen
+default.
+
+Currency is a per-member display preference, with British pounds (GBP) as the
+default. The selector supports GBP, USD, EUR, NGN, CAD, and AUD. Changing it
+updates currency formatting only; it does not convert recorded dues, payments,
+or balances using exchange rates.
+
 ---
 
 ## API Endpoints Overview

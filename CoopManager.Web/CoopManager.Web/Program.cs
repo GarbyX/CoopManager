@@ -33,6 +33,7 @@ builder.Services.AddScoped(sp =>
 
 builder.Services.AddScoped<AuthApiClient>();
 builder.Services.AddScoped<DuesApiClient>();
+builder.Services.AddScoped<ProfileApiClient>();
 builder.Services.AddScoped<TreasurerApiClient>();
 
 var app = builder.Build();

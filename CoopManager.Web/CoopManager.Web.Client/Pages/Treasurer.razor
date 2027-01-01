@@ -5,6 +5,8 @@
 @using Microsoft.AspNetCore.Authorization
 @implements IDisposable
 @inject TreasurerApiClient TreasurerApi
+@inject ProfileApiClient ProfileApi
+@inject ILogger<Treasurer> Logger
 
 <PageTitle>Treasurer Overview | CoopManager</PageTitle>
 
@@ -45,18 +47,18 @@
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                 <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Expected (@SelectedSummary.BillingPeriod)</p>
-                <p class="mt-1 text-2xl font-bold text-slate-900">@SelectedSummary.ExpectedAmount.ToString("N2")</p>
+                <p class="mt-1 text-2xl font-bold text-slate-900">@FormatMoney(SelectedSummary.ExpectedAmount)</p>
             </div>
 
             <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                 <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Collected</p>
-                <p class="mt-1 text-2xl font-bold text-emerald-700">@SelectedSummary.CollectedAmount.ToString("N2")</p>
+                <p class="mt-1 text-2xl font-bold text-emerald-700">@FormatMoney(SelectedSummary.CollectedAmount)</p>
                 <p class="mt-1 text-xs text-slate-500">@SelectedSummary.CollectionRatePercent% collection rate</p>
             </div>
 
             <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                 <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Outstanding</p>
-                <p class="mt-1 text-2xl font-bold text-amber-700">@SelectedSummary.OutstandingAmount.ToString("N2")</p>
+                <p class="mt-1 text-2xl font-bold text-amber-700">@FormatMoney(SelectedSummary.OutstandingAmount)</p>
             </div>
 
             <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -95,9 +97,9 @@
                     <tr class="@(isSelected ? "bg-indigo-50/60" : "hover:bg-slate-50") cursor-pointer"
                         @onclick="() => SelectPeriodAsync(summary.BillingPeriod)">
                         <td class="px-4 py-3 font-semibold text-slate-900">@summary.BillingPeriod</td>
-                        <td class="px-4 py-3 text-slate-700">@summary.ExpectedAmount.ToString("N2")</td>
-                        <td class="px-4 py-3 font-medium text-emerald-700">@summary.CollectedAmount.ToString("N2")</td>
-                        <td class="px-4 py-3 text-amber-700">@summary.OutstandingAmount.ToString("N2")</td>
+                        <td class="px-4 py-3 text-slate-700">@FormatMoney(summary.ExpectedAmount)</td>
+                        <td class="px-4 py-3 font-medium text-emerald-700">@FormatMoney(summary.CollectedAmount)</td>
+                        <td class="px-4 py-3 text-amber-700">@FormatMoney(summary.OutstandingAmount)</td>
                         <td class="px-4 py-3 text-slate-700">@summary.PaidMembersCount of @summary.TotalMembersCount</td>
                         <td class="px-4 py-3 text-right font-semibold text-slate-900">@summary.CollectionRatePercent%</td>
                     </tr>
@@ -165,9 +167,9 @@
                                 <div class="font-medium text-slate-900">@row.FullName</div>
                                 <div class="text-xs text-slate-500">@row.Email</div>
                             </td>
-                            <td class="px-4 py-3 text-slate-700">@row.AmountDue.ToString("N2")</td>
-                            <td class="px-4 py-3 text-emerald-700">@row.AmountPaid.ToString("N2")</td>
-                            <td class="px-4 py-3 font-semibold text-slate-900">@row.BalanceRemaining.ToString("N2")</td>
+                            <td class="px-4 py-3 text-slate-700">@FormatMoney(row.AmountDue)</td>
+                            <td class="px-4 py-3 text-emerald-700">@FormatMoney(row.AmountPaid)</td>
+                            <td class="px-4 py-3 font-semibold text-slate-900">@FormatMoney(row.BalanceRemaining)</td>
                             <td class="px-4 py-3">
                                 <span class="@GetStatusBadgeClass(row.Status) inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold">
                                     @(row.Status == DueStatusDto.PartiallyPaid ? "Partially Paid" : row.Status.ToString())
@@ -196,6 +198,7 @@
     private string _searchTerm = string.Empty;
     private string _statusFilter = string.Empty;
     private string? _errorMessage;
+    private string _currencyCode = CurrencyCatalog.DefaultCode;
     private bool _isLoading;
 
     private MonthlyCollectionSummaryDto? SelectedSummary =>
@@ -212,7 +215,18 @@
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadOverviewAsync(null);
+        try
+        {
+            _currencyCode = (await ProfileApi.GetProfileAsync()).CurrencyCode;
+            await LoadOverviewAsync(null);
+        }
+        catch (HttpRequestException ex)
+        {
+            Logger.LogWarning(ex, "Unable to load the treasurer's currency preference.");
+            _errorMessage = ex.StatusCode == System.Net.HttpStatusCode.Unauthorized
+                ? "Your session has expired. Sign in again to continue."
+                : "Unable to load your profile preferences. Please retry after signing in again.";
+        }
     }
 
     private async Task OnPeriodChangedAsync(ChangeEventArgs e)
@@ -279,6 +293,8 @@
         DueStatusDto.Overdue => "bg-red-100 text-red-800",
         _ => "bg-slate-100 text-slate-800"
     };
+
+    private string FormatMoney(decimal amount) => CurrencyCatalog.Format(amount, _currencyCode);
 
     public void Dispose()
     {

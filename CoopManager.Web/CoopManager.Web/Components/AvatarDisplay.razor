@@ -1,0 +1,63 @@
+@using CoopManager.Shared.Contracts
+
+@if (!string.IsNullOrWhiteSpace(ImageDataUrl))
+{
+    <img class="@SizeClass" src="@ImageDataUrl" alt="Uploaded profile photo" />
+}
+else
+{
+    <svg class="@($"{SizeClass} {GetToneClass()}")"
+         viewBox="0 0 80 80"
+         role="img"
+         aria-label="@GetAccessibleName()">
+        <circle class="avatar-surface" cx="40" cy="40" r="38" />
+        @switch (Style)
+        {
+            case ProfileAvatarStyle.MaleOne:
+                <path class="avatar-line" d="M27 33c0-12 6-19 13-19s13 7 13 19M29 31c4-2 7-6 8-10 4 6 9 8 14 9" />
+                <path class="avatar-line" d="M29 37c0-8 5-13 11-13s11 5 11 13v5c0 8-5 14-11 14s-11-6-11-14z" />
+                <path class="avatar-line" d="M23 69c2-10 8-15 17-15s15 5 17 15M34 55l6 8 6-8" />
+                break;
+            case ProfileAvatarStyle.MaleTwo:
+                <path class="avatar-line" d="M27 34c0-13 5-20 13-20 8 0 13 7 13 20M29 27c3 0 4-5 8-5 4 0 5 5 9 5 2 0 4-1 7-3" />
+                <path class="avatar-line" d="M29 37c0-8 5-13 11-13s11 5 11 13v5c0 8-5 14-11 14s-11-6-11-14z" />
+                <path class="avatar-line" d="M23 69c2-10 8-15 17-15s15 5 17 15M34 55l6 7 6-7" />
+                break;
+            case ProfileAvatarStyle.FemaleOne:
+                <path class="avatar-line" d="M26 42V32c0-13 5-19 14-19s14 6 14 19v20l-7-7M26 42l7-8M29 37c0-8 5-13 11-13s11 5 11 13v5c0 8-5 14-11 14s-11-6-11-14z" />
+                <path class="avatar-line" d="M22 69c2-10 8-15 18-15s16 5 18 15M34 55l6 8 6-8" />
+                break;
+            case ProfileAvatarStyle.FemaleTwo:
+                <path class="avatar-line" d="M27 39V31c0-12 5-18 13-18s13 6 13 18v8M30 28c3-3 7-4 10-4 4 0 8 1 11 4" />
+                <path class="avatar-line" d="M29 37c0-8 5-13 11-13s11 5 11 13v5c0 8-5 14-11 14s-11-6-11-14z" />
+                <path class="avatar-line" d="M23 69c2-10 8-15 17-15s15 5 17 15M34 55l6 8 6-8" />
+                break;
+            default:
+                <circle class="avatar-line" cx="40" cy="31" r="12" />
+                <path class="avatar-line" d="M20 68c2-12 9-18 20-18s18 6 20 18" />
+                break;
+        }
+    </svg>
+}
+
+@code {
+    [Parameter] public ProfileAvatarStyle Style { get; set; } = ProfileAvatarStyle.Undisclosed;
+    [Parameter] public string? ImageDataUrl { get; set; }
+    [Parameter] public string SizeClass { get; set; } = "profile-avatar";
+
+    private string GetToneClass() => Style switch
+    {
+        ProfileAvatarStyle.MaleOne or ProfileAvatarStyle.MaleTwo => "avatar-blue",
+        ProfileAvatarStyle.FemaleOne or ProfileAvatarStyle.FemaleTwo => "avatar-pink",
+        _ => "avatar-neutral"
+    };
+
+    private string GetAccessibleName() => Style switch
+    {
+        ProfileAvatarStyle.MaleOne => "Blue outline avatar, male style one",
+        ProfileAvatarStyle.MaleTwo => "Blue outline avatar, male style two",
+        ProfileAvatarStyle.FemaleOne => "Pink outline avatar, female style one",
+        ProfileAvatarStyle.FemaleTwo => "Pink outline avatar, female style two",
+        _ => "Neutral outline avatar, undisclosed"
+    };
+}

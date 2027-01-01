@@ -90,6 +90,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapAuthEndpoints();
+app.MapProfileEndpoints();
 app.MapDuesEndpoints();
+app.MapTreasurerEndpoints();
 
 app.Run();
