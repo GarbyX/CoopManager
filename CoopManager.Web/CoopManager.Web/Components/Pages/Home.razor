@@ -2,6 +2,66 @@
 
 <PageTitle>Home</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="home-page">
+    <section class="home-hero" aria-labelledby="home-title">
+        <div class="home-copy">
+            <h1 id="home-title">Keep cooperative contributions clear.</h1>
+            <p>
+                Follow monthly dues, payment history, and member contributions in one
+                place, with a shared view for members and treasurers.
+            </p>
 
-Welcome to your new app.
+            <div class="home-actions">
+                <a class="home-cta home-cta-primary" href="/register">Create a member account</a>
+                <a class="home-cta home-cta-secondary" href="/login">Sign in</a>
+            </div>
+
+            <p class="home-note">For cooperative members, treasurers, and administrators.</p>
+        </div>
+
+        <aside class="home-ledger" aria-label="Dues and payment features">
+            <div class="home-ledger-heading">
+                <div>
+                    <h2>Monthly dues</h2>
+                    <p>A clearer view of each contribution</p>
+                </div>
+                <span class="ledger-mark" aria-hidden="true">CM</span>
+            </div>
+
+            <ul class="home-ledger-list">
+                <li>
+                    <span class="ledger-status status-paid">Paid</span>
+                    <span>Confirmed contributions</span>
+                </li>
+                <li>
+                    <span class="ledger-status status-pending">Pending</span>
+                    <span>Upcoming obligations</span>
+                </li>
+                <li>
+                    <span class="ledger-status status-overdue">Overdue</span>
+                    <span>Items that need attention</span>
+                </li>
+            </ul>
+
+            <p class="home-ledger-footnote">Payment history and receipt references stay close at hand.</p>
+        </aside>
+    </section>
+
+    <section class="home-features" aria-labelledby="features-title">
+        <h2 id="features-title">The details your cooperative needs, without the clutter.</h2>
+        <div class="feature-list">
+            <article>
+                <h3>Members</h3>
+                <p>See monthly dues, outstanding balances, and payment history.</p>
+            </article>
+            <article>
+                <h3>Treasurers</h3>
+                <p>Review collections by billing period and check member status.</p>
+            </article>
+            <article>
+                <h3>Clear records</h3>
+                <p>Keep payment amounts, methods, and receipt references together.</p>
+            </article>
+        </div>
+    </section>
+</div>

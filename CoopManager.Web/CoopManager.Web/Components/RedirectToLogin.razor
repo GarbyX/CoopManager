@@ -1,0 +1,17 @@
+@using Microsoft.AspNetCore.Components
+@inject NavigationManager Navigation
+
+<p class="redirect-message" role="status">
+    Sign-in is required to continue.
+    <a href="/login">Go to sign in</a>
+</p>
+
+@code {
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            Navigation.NavigateTo("/login", replace: true);
+        }
+    }
+}
