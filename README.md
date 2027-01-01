@@ -120,7 +120,22 @@ On startup in `Development` mode, `CoopDemoSeeder` automatically applies EF Core
 ### 3. Run the Blazor Frontend
 
 ```bash
-dotnet run --project CoopManager.Web
+dotnet run --project CoopManager.Web/CoopManager.Web/CoopManager.Web.csproj --launch-profile http
+```
+
+The frontend is available at `http://localhost:5112`. Its default API base URL is
+`http://localhost:5100`, as configured in:
+
+- `CoopManager.Web/CoopManager.Web/appsettings.json` (interactive server host)
+- `CoopManager.Web/CoopManager.Web.Client/wwwroot/appsettings.json` (WebAssembly client)
+
+When running the API outside Docker, set `ASPNETCORE_URLS`, database and JWT
+environment variables, then start it directly:
+
+```bash
+export ASPNETCORE_URLS='http://localhost:5100'
+export DEMO_SEED_PASSWORD='<DEMO_PASSWORD>'
+dotnet run --project CoopManager.Api/CoopManager.Api.csproj --launch-profile http
 ```
 
 ---
