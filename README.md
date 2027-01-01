@@ -35,6 +35,9 @@ coop-society-manager/
 ├── .env.example
 ├── .gitignore
 ├── docker-compose.yml
+├── vercel.json
+├── scripts/
+│   └── vercel-build.sh
 ├── README.md
 ├── CoopManager.sln
 ├── CoopManager.Shared/
@@ -67,29 +70,24 @@ coop-society-manager/
 │   │   └── TreasurerEndpoints.cs
 │   └── Migrations/
 └── CoopManager.Web/
-    ├── CoopManager.Web.csproj
-    ├── Program.cs
-    ├── appsettings.Development.json
-    ├── Auth/
-    │   ├── JwtAuthenticationStateProvider.cs
-    │   └── JwtAuthorizationMessageHandler.cs
-    ├── Services/
-    │   ├── AuthApiClient.cs
-    │   ├── DuesApiClient.cs
-    │   └── TreasurerApiClient.cs
-    └── Components/
+    ├── CoopManager.Web/              # Local ASP.NET Core host
+    │   ├── CoopManager.Web.csproj
+    │   ├── Program.cs
+    │   └── Components/App.razor
+    └── CoopManager.Web.Client/       # Standalone Blazor WebAssembly app
+        ├── CoopManager.Web.Client.csproj
         ├── App.razor
-        ├── Routes.razor
-        ├── MonthlyDuesPanel.razor
-        ├── Layout/
-        │   ├── MainLayout.razor
-        │   └── NavMenu.razor
-        └── Pages/
-            ├── Login.razor
-            ├── RegisterMember.razor
-            ├── ChangePassword.razor
-            ├── MemberDues.razor
-            └── TreasurerDashboard.razor
+        ├── Program.cs
+        ├── Components/
+        │   ├── Layout/
+        │   ├── Pages/
+        │   └── MonthlyDuesPanel.razor
+        ├── Pages/Treasurer.razor
+        ├── Services/
+        └── wwwroot/
+            ├── index.html
+            ├── app.css
+            └── appsettings.json
 ```
 
 ---
@@ -154,10 +152,9 @@ dotnet run --project CoopManager.Web/CoopManager.Web/CoopManager.Web.csproj --la
 ```
 
 The frontend is available at `http://localhost:5112`. Its default API base URL is
-`http://localhost:5100`, as configured in:
+`http://localhost:5100`. For this local host, the API URL is configured in:
 
-- `CoopManager.Web/CoopManager.Web/appsettings.json` (interactive server host)
-- `CoopManager.Web/CoopManager.Web.Client/wwwroot/appsettings.json` (WebAssembly client)
+- `CoopManager.Web/CoopManager.Web.Client/wwwroot/appsettings.json`
 
 ### Run the full application without Docker
 
@@ -210,6 +207,50 @@ dotnet run --project CoopManager.Web/CoopManager.Web/CoopManager.Web.csproj --la
 
 Open `http://localhost:5112`. The frontend uses the API at
 `http://localhost:5100`. Stop each process with `Ctrl+C`.
+
+### Deploy the WebAssembly frontend to Vercel with Supabase PostgreSQL
+
+The Blazor UI now builds as a standalone WebAssembly static site. Vercel hosts
+that frontend only; the ASP.NET API must remain on a .NET-capable host. The
+existing API can use Supabase as its PostgreSQL provider. Authentication and
+authorization continue to run through the CoopManager API; this setup does not
+move user auth into Supabase Auth.
+
+1. Create a Supabase project. In its **Connect** dialog, copy a PostgreSQL
+   connection string for the API host. Use the direct connection if the API
+   host supports IPv6; otherwise use Supabase's **Session pooler**. Keep this
+   connection string private and only configure it on the API host. Do not put
+   it, a database password, or a Supabase secret/service-role key in the
+   WebAssembly app. CoopManager accesses Postgres only through its API; if you
+   expose its tables through Supabase's Data API, enable and verify RLS policies
+   before allowing client access.
+2. Deploy `CoopManager.Api` to an ASP.NET Core-capable host using
+   `CoopManager.Api/Dockerfile`. Configure these API environment variables:
+   `ASPNETCORE_ENVIRONMENT=Production`,
+   `ConnectionStrings__DefaultConnection` (the Supabase connection string),
+   `Jwt__Key` (a private key of at least 32 characters),
+   `Cors__AllowedOrigin` (the exact Vercel site origin, for example
+   `https://your-project.vercel.app`), and `DEMO_SEED_ENABLED=false` unless
+   you explicitly want demo data in the hosted database. Apply the EF Core
+   migrations to the Supabase database before making the API available.
+3. Import this repository in Vercel with the repository root as the **Root
+   Directory**. The root `vercel.json` publishes
+   `publish/wwwroot` and configures client-side route fallback. The build script
+   installs the .NET 10 SDK if needed, publishes the standalone client, and
+   writes the API URL into the generated browser configuration.
+4. Add `API_BASE_URL` to the Vercel project's Production environment (and
+   Preview if needed), using the API's public HTTPS URL, such as
+   `https://your-api.example.com`. Do not use `localhost`. Trigger a deploy.
+
+To build the deployable static site locally, run:
+
+```bash
+API_BASE_URL=https://your-api.example.com bash scripts/vercel-build.sh
+```
+
+The generated site is in `publish/wwwroot`. The API must allow the Vercel
+origin through CORS; changing the Vercel domain requires updating
+`Cors__AllowedOrigin` on the API host.
 
 ---
 

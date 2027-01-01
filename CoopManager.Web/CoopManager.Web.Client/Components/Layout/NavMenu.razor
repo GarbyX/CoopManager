@@ -1,5 +1,5 @@
 ﻿@using System.Security.Claims
-@using CoopManager.Web.Services
+@using CoopManager.Web.Client.Services
 @inject AuthApiClient AuthApi
 @inject NavigationManager Navigation
 
@@ -101,13 +101,13 @@
     }
 
     private static string GetDisplayName(ClaimsPrincipal user) =>
-        user.FindFirstValue("name")
-        ?? user.FindFirstValue(ClaimTypes.Name)
-        ?? user.FindFirstValue("email")
+        user.FindFirst("name")?.Value
+        ?? user.FindFirst(ClaimTypes.Name)?.Value
+        ?? user.FindFirst("email")?.Value
         ?? "Cooperative Member";
 
     private static string GetPrimaryRole(ClaimsPrincipal user) =>
-        user.FindFirstValue(ClaimTypes.Role)
-        ?? user.FindFirstValue("role")
+        user.FindFirst(ClaimTypes.Role)?.Value
+        ?? user.FindFirst("role")?.Value
         ?? "Member";
 }

@@ -2,7 +2,7 @@ using System.Net.Http.Json;
 using CoopManager.Shared.Contracts;
 using CoopManager.Web.Client.Auth;
 
-namespace CoopManager.Web.Services;
+namespace CoopManager.Web.Client.Services;
 
 public sealed class DuesApiClient(HttpClient http, IJwtTokenStore tokenStore)
 {

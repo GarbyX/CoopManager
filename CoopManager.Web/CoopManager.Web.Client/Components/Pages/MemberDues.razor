@@ -1,7 +1,7 @@
 @page "/dues"
 @attribute [Authorize]
 @using System.Security.Claims
-@using CoopManager.Web.Components
+@using CoopManager.Web.Client.Components
 @using Microsoft.AspNetCore.Authorization
 
 <PageTitle>My Monthly Dues | CoopManager</PageTitle>
@@ -42,11 +42,11 @@
 
 @code {
     private static string GetDisplayName(ClaimsPrincipal user) =>
-        user.FindFirstValue("name")
-        ?? user.FindFirstValue(ClaimTypes.Name)
-        ?? user.FindFirstValue("email")
+        user.FindFirst("name")?.Value
+        ?? user.FindFirst(ClaimTypes.Name)?.Value
+        ?? user.FindFirst("email")?.Value
         ?? "Member";
 
     private static string? GetMembershipNumber(ClaimsPrincipal user) =>
-        user.FindFirstValue("membership_number");
+        user.FindFirst("membership_number")?.Value;
 }
