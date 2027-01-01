@@ -33,7 +33,7 @@ services:
       Jwt__Key: ${JWT_KEY}
       Jwt__Issuer: ${JWT_ISSUER:-CoopManager.Api}
       Jwt__Audience: ${JWT_AUDIENCE:-CoopManager.Web}
-      Cors__AllowedOrigin: ${CORS_ALLOWED_ORIGIN:-https://localhost:7101}
+      Cors__AllowedOrigin: ${CORS_ALLOWED_ORIGIN:-http://localhost:5112}
       DEMO_SEED_ENABLED: ${DEMO_SEED_ENABLED:-true}
       DEMO_SEED_PASSWORD: ${DEMO_SEED_PASSWORD}
     ports:

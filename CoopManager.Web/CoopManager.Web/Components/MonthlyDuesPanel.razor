@@ -1,31 +1,49 @@
 @using CoopManager.Shared.Contracts
+@using CoopManager.Web.Client.Services
 @using CoopManager.Web.Services
 @inject DuesApiClient DuesApi
+@inject ProfileApiClient ProfileApi
+@inject ILogger<MonthlyDuesPanel> Logger
 
 <div class="space-y-8">
+    @if (!string.IsNullOrWhiteSpace(_bannerMessage))
+    {
+        <div class="@(_bannerIsError ? "border-red-300 bg-red-50 text-red-800" : "border-emerald-300 bg-emerald-50 text-emerald-800") flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm" role="@(_bannerIsError ? "alert" : "status")">
+            <span>@_bannerMessage</span>
+            @if (_bannerRequiresSignIn)
+            {
+                <a href="/login" class="font-semibold underline">Sign in again</a>
+            }
+            @if (_bannerIsError)
+            {
+                <button type="button" class="font-semibold underline" disabled="@_isLoading" @onclick="LoadDataAsync">
+                    @(_isLoading ? "Retrying..." : "Retry")
+                </button>
+            }
+            else
+            {
+                <button type="button" class="font-semibold underline" @onclick="() => _bannerMessage = null">Dismiss</button>
+            }
+        </div>
+    }
+
+    @if (_hasLoaded)
+    {
     @* Summary Row *@
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Outstanding Balance</p>
-            <p class="mt-1 text-2xl font-bold text-slate-900">@TotalOutstanding.ToString("N2")</p>
+            <p class="mt-1 text-2xl font-bold text-slate-900">@FormatMoney(TotalOutstanding)</p>
         </div>
         <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Total Paid</p>
-            <p class="mt-1 text-2xl font-bold text-emerald-700">@TotalPaid.ToString("N2")</p>
+            <p class="mt-1 text-2xl font-bold text-emerald-700">@FormatMoney(TotalPaid)</p>
         </div>
         <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Completed Receipts</p>
             <p class="mt-1 text-2xl font-bold text-slate-900">@_paymentHistory.Count</p>
         </div>
     </div>
-
-    @if (!string.IsNullOrWhiteSpace(_bannerMessage))
-    {
-        <div class="@(_bannerIsError ? "border-red-300 bg-red-50 text-red-800" : "border-emerald-300 bg-emerald-50 text-emerald-800") flex items-center justify-between rounded-lg border px-4 py-3 text-sm">
-            <span>@_bannerMessage</span>
-            <button type="button" class="font-semibold underline" @onclick="() => _bannerMessage = null">Dismiss</button>
-        </div>
-    }
 
     @* Monthly Dues Section *@
     <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -42,11 +60,7 @@
             </button>
         </div>
 
-        @if (_isLoading && _dues.Count == 0)
-        {
-            <p class="py-6 text-sm text-slate-500">Loading monthly dues...</p>
-        }
-        else if (_dues.Count == 0)
+        @if (_dues.Count == 0)
         {
             <p class="py-6 text-sm text-slate-500">No monthly dues records found.</p>
         }
@@ -71,9 +85,9 @@
                             <tr class="hover:bg-slate-50/70">
                                 <td class="px-4 py-3 font-medium text-slate-900">@due.BillingPeriod</td>
                                 <td class="px-4 py-3 text-slate-600">@due.DueDate.ToString("MMM dd, yyyy")</td>
-                                <td class="px-4 py-3 text-slate-900">@due.AmountDue.ToString("N2")</td>
-                                <td class="px-4 py-3 text-emerald-700">@due.AmountPaid.ToString("N2")</td>
-                                <td class="px-4 py-3 font-semibold text-slate-900">@due.BalanceRemaining.ToString("N2")</td>
+                                <td class="px-4 py-3 text-slate-900">@FormatMoney(due.AmountDue)</td>
+                                <td class="px-4 py-3 text-emerald-700">@FormatMoney(due.AmountPaid)</td>
+                                <td class="px-4 py-3 font-semibold text-slate-900">@FormatMoney(due.BalanceRemaining)</td>
                                 <td class="px-4 py-3">
                                     <span class="@GetStatusBadgeClass(due.Status) inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold">
                                         @FormatStatus(due.Status)
@@ -109,14 +123,14 @@
                 <div class="flex items-start justify-between">
                     <div>
                         <h3 class="text-lg font-semibold text-slate-900">Pay Monthly Due (@_selectedDue.BillingPeriod)</h3>
-                        <p class="text-xs text-slate-500">Remaining balance: @_selectedDue.BalanceRemaining.ToString("N2")</p>
+                        <p class="text-xs text-slate-500">Remaining balance: @FormatMoney(_selectedDue.BalanceRemaining)</p>
                     </div>
                     <button type="button" class="text-slate-400 hover:text-slate-600" @onclick="ClosePaymentModal">✕</button>
                 </div>
 
                 <div class="mt-4 space-y-4">
                     <div>
-                        <label class="block text-xs font-medium text-slate-700">Payment Amount</label>
+                        <label class="block text-xs font-medium text-slate-700">Payment Amount (@_currencyCode)</label>
                         <input type="number"
                                step="0.01"
                                min="0.01"
@@ -161,7 +175,7 @@
                                 class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
                                 disabled="@_isSubmitting"
                                 @onclick="SubmitPaymentAsync">
-                            @(_isSubmitting ? "Processing..." : $"Confirm {_paymentAmount:N2}")
+                            @(_isSubmitting ? "Processing..." : $"Confirm {FormatMoney(_paymentAmount)}")
                         </button>
                     </div>
                 </div>
@@ -203,7 +217,7 @@
                                 <td class="px-4 py-3 font-mono text-xs text-slate-700">@item.PaymentReference</td>
                                 <td class="px-4 py-3 text-slate-600">@FormatMethod(item.Method)</td>
                                 <td class="px-4 py-3 text-slate-500">@(string.IsNullOrWhiteSpace(item.Notes) ? "—" : item.Notes)</td>
-                                <td class="px-4 py-3 text-right font-semibold text-emerald-700">@item.Amount.ToString("N2")</td>
+                                <td class="px-4 py-3 text-right font-semibold text-emerald-700">@FormatMoney(item.Amount)</td>
                             </tr>
                         }
                     </tbody>
@@ -211,6 +225,11 @@
             </div>
         }
     </section>
+    }
+    else if (_isLoading)
+    {
+        <p class="py-6 text-sm text-slate-500" role="status">Loading your dues...</p>
+    }
 </div>
 
 @code {
@@ -225,8 +244,11 @@
 
     private string? _bannerMessage;
     private bool _bannerIsError;
+    private bool _bannerRequiresSignIn;
+    private bool _hasLoaded;
     private bool _isLoading;
     private bool _isSubmitting;
+    private string _currencyCode = CurrencyCatalog.DefaultCode;
 
     private decimal TotalOutstanding => _dues.Sum(d => d.BalanceRemaining);
     private decimal TotalPaid => _paymentHistory.Sum(p => p.Amount);
@@ -241,17 +263,43 @@
         _isLoading = true;
         try
         {
+            var profileTask = ProfileApi.GetProfileAsync();
             var duesTask = DuesApi.GetMonthlyDuesAsync();
             var historyTask = DuesApi.GetPaymentHistoryAsync();
-            await Task.WhenAll(duesTask, historyTask);
+            await Task.WhenAll(profileTask, duesTask, historyTask);
 
+            _currencyCode = profileTask.Result.CurrencyCode;
             _dues = duesTask.Result.OrderByDescending(d => d.BillingPeriod).ToList();
             _paymentHistory = historyTask.Result.OrderByDescending(p => p.PaidAt).ToList();
+            _hasLoaded = true;
+            if (_bannerIsError)
+            {
+                _bannerMessage = null;
+                _bannerIsError = false;
+                _bannerRequiresSignIn = false;
+            }
         }
-        catch (Exception ex)
+        catch (HttpRequestException ex)
         {
+            Logger.LogWarning(ex, "Unable to load the signed-in member's dues.");
+            _dues = [];
+            _paymentHistory = [];
+            _hasLoaded = false;
             _bannerIsError = true;
-            _bannerMessage = $"Failed to load dues data: {ex.Message}";
+            _bannerRequiresSignIn = ex.StatusCode == System.Net.HttpStatusCode.Unauthorized;
+            _bannerMessage = _bannerRequiresSignIn
+                ? "Your session has expired. Sign in again to view your dues."
+                : "Unable to load dues right now. Check your connection and retry.";
+        }
+        catch (System.Text.Json.JsonException ex)
+        {
+            Logger.LogError(ex, "The dues service returned invalid data.");
+            _dues = [];
+            _paymentHistory = [];
+            _hasLoaded = false;
+            _bannerIsError = true;
+            _bannerRequiresSignIn = false;
+            _bannerMessage = "The dues service returned an invalid response. Please retry.";
         }
         finally
         {
@@ -287,7 +335,7 @@
 
         if (_paymentAmount > _selectedDue.BalanceRemaining)
         {
-            _modalError = $"Amount cannot exceed the remaining balance of {_selectedDue.BalanceRemaining:N2}.";
+            _modalError = $"Amount cannot exceed the remaining balance of {FormatMoney(_selectedDue.BalanceRemaining)}.";
             return;
         }
 
@@ -311,8 +359,9 @@
 
             _selectedDue = null;
             _bannerIsError = false;
+            _bannerRequiresSignIn = false;
             _bannerMessage = result.Receipt is not null
-                ? $"Payment confirmed — Ref: {result.Receipt.PaymentReference} ({result.Receipt.Amount:N2})"
+                ? $"Payment confirmed — Ref: {result.Receipt.PaymentReference} ({FormatMoney(result.Receipt.Amount)})"
                 : result.Message;
 
             await LoadDataAsync();
@@ -328,6 +377,8 @@
         DueStatusDto.PartiallyPaid => "Partially Paid",
         _ => status.ToString()
     };
+
+    private string FormatMoney(decimal amount) => CurrencyCatalog.Format(amount, _currencyCode);
 
     private static string FormatMethod(PaymentMethodDto method) => method switch
     {

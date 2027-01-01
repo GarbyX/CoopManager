@@ -1,13 +1,12 @@
 using System.Net.Http.Json;
 using CoopManager.Shared.Contracts;
 using CoopManager.Web.Client.Auth;
-using Microsoft.AspNetCore.Components.Authorization;
 
 namespace CoopManager.Web.Client.Services;
 
 public sealed class AuthApiClient(
     HttpClient http,
-    AuthenticationStateProvider authStateProvider)
+    IJwtTokenStore tokenStore)
 {
     public async Task<AuthActionResult> RegisterAsync(RegisterMemberModel model, CancellationToken ct = default)
     {
@@ -46,10 +45,7 @@ public sealed class AuthApiClient(
             return new LoginResult(false, "Authentication server returned an empty token.");
         }
 
-        if (authStateProvider is WasmJwtAuthenticationStateProvider wasmProvider)
-        {
-            await wasmProvider.SetTokenAsync(authPayload.AccessToken);
-        }
+        await tokenStore.SetTokenAsync(authPayload.AccessToken);
 
         return new LoginResult(true, "Signed in successfully.", authPayload.MustChangePassword);
     }
@@ -57,7 +53,11 @@ public sealed class AuthApiClient(
     public async Task<AuthActionResult> ChangePasswordAsync(ChangePasswordModel model, CancellationToken ct = default)
     {
         var payload = new ChangePasswordRequest(model.CurrentPassword, model.NewPassword);
-        var response = await http.PostAsJsonAsync("api/auth/change-password", payload, ct);
+        using var request = new HttpRequestMessage(HttpMethod.Post, "api/auth/change-password")
+        {
+            Content = JsonContent.Create(payload)
+        };
+        using var response = await http.SendWithJwtAsync(tokenStore, request, ct);
 
         if (response.IsSuccessStatusCode)
         {
@@ -70,9 +70,6 @@ public sealed class AuthApiClient(
 
     public async Task LogoutAsync()
     {
-        if (authStateProvider is WasmJwtAuthenticationStateProvider wasmProvider)
-        {
-            await wasmProvider.ClearTokenAsync();
-        }
+        await tokenStore.ClearTokenAsync();
     }
 }

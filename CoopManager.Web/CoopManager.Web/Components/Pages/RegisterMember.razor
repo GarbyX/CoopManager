@@ -6,7 +6,7 @@
 
 <PageTitle>Member Sign-Up | CoopManager</PageTitle>
 
-<div class="mx-auto max-w-lg rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+<div class="auth-card mx-auto max-w-lg rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
     <div class="mb-6">
         <h1 class="text-2xl font-bold text-slate-900">Join the Cooperative</h1>
         <p class="mt-1 text-sm text-slate-500">Create your member profile to track monthly dues and contributions.</p>
@@ -14,7 +14,7 @@
 
     @if (!string.IsNullOrWhiteSpace(_serverError))
     {
-        <div class="mb-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div class="mb-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
             @_serverError
         </div>
     }
@@ -44,31 +44,35 @@
             <div class="space-y-4">
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <label class="block text-xs font-medium text-slate-700">First Name</label>
-                        <InputText class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                        <label for="register-first-name" class="block text-xs font-medium text-slate-700">First Name</label>
+                        <InputText id="register-first-name" autocomplete="given-name" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                                    @bind-Value="_model.FirstName" />
                         <ValidationMessage For="() => _model.FirstName" class="mt-1 text-xs text-red-600" />
                     </div>
 
                     <div>
-                        <label class="block text-xs font-medium text-slate-700">Last Name</label>
-                        <InputText class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                        <label for="register-last-name" class="block text-xs font-medium text-slate-700">Last Name</label>
+                        <InputText id="register-last-name" autocomplete="family-name" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                                    @bind-Value="_model.LastName" />
                         <ValidationMessage For="() => _model.LastName" class="mt-1 text-xs text-red-600" />
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-slate-700">Email Address</label>
+                    <label for="register-email" class="block text-xs font-medium text-slate-700">Email Address</label>
                     <InputText type="email"
+                               id="register-email"
+                               autocomplete="email"
                                class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                                @bind-Value="_model.Email" />
                     <ValidationMessage For="() => _model.Email" class="mt-1 text-xs text-red-600" />
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-slate-700">Phone Number</label>
+                    <label for="register-phone" class="block text-xs font-medium text-slate-700">Phone Number</label>
                     <InputText type="tel"
+                               id="register-phone"
+                               autocomplete="tel"
                                placeholder="+2348012345678"
                                class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                                @bind-Value="_model.PhoneNumber" />
@@ -76,12 +80,16 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-slate-700">Password</label>
+                    <label for="register-password" class="block text-xs font-medium text-slate-700">Password</label>
                     <div class="relative mt-1">
                         <InputText type="@(_showPassword ? "text" : "password")"
+                                   id="register-password"
+                                   autocomplete="new-password"
                                    class="w-full rounded-lg border border-slate-300 px-3 py-2 pr-14 text-sm"
                                    @bind-Value="_model.Password" />
                         <button type="button"
+                                aria-pressed="@_showPassword"
+                                aria-label="@(_showPassword ? "Hide password" : "Show password")"
                                 class="absolute inset-y-0 right-2 text-xs font-medium text-slate-500 hover:text-slate-700"
                                 @onclick="() => _showPassword = !_showPassword">
                             @(_showPassword ? "Hide" : "Show")
@@ -91,8 +99,10 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-slate-700">Confirm Password</label>
+                    <label for="register-confirm-password" class="block text-xs font-medium text-slate-700">Confirm Password</label>
                     <InputText type="@(_showPassword ? "text" : "password")"
+                               id="register-confirm-password"
+                               autocomplete="new-password"
                                class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                                @bind-Value="_model.ConfirmPassword" />
                     <ValidationMessage For="() => _model.ConfirmPassword" class="mt-1 text-xs text-red-600" />

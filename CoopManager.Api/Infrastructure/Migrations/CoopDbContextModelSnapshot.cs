@@ -73,6 +73,18 @@ namespace CoopManager.Api.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int>("AvatarStyle")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasDefaultValue("GBP");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -130,7 +142,37 @@ namespace CoopManager.Api.Infrastructure.Migrations
                     b.HasIndex("MembershipNumber")
                         .IsUnique();
 
-                    b.ToTable("members", (string)null);
+                    b.ToTable("members", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_members_avatar_style", "\"AvatarStyle\" BETWEEN 0 AND 4");
+
+                            t.HasCheckConstraint("CK_members_currency_code", "\"CurrencyCode\" IN ('GBP', 'USD', 'EUR', 'NGN', 'CAD', 'AUD')");
+                        });
+                });
+
+            modelBuilder.Entity("CoopManager.Api.Domain.Entities.MemberAvatar", b =>
+                {
+                    b.Property<Guid>("MemberId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<byte[]>("ImageData")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("MemberId");
+
+                    b.ToTable("member_avatars", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_member_avatars_image", "octet_length(\"ImageData\") BETWEEN 1 AND 2097152 AND \"ContentType\" IN ('image/png', 'image/jpeg', 'image/webp')");
+                        });
                 });
 
             modelBuilder.Entity("CoopManager.Api.Domain.Entities.MonthlyDue", b =>
@@ -200,6 +242,15 @@ namespace CoopManager.Api.Infrastructure.Migrations
                     b.Navigation("Member");
 
                     b.Navigation("MonthlyDue");
+                });
+
+            modelBuilder.Entity("CoopManager.Api.Domain.Entities.MemberAvatar", b =>
+                {
+                    b.HasOne("CoopManager.Api.Domain.Entities.Member", null)
+                        .WithOne()
+                        .HasForeignKey("CoopManager.Api.Domain.Entities.MemberAvatar", "MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("CoopManager.Api.Domain.Entities.MonthlyDue", b =>

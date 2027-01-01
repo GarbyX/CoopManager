@@ -2,19 +2,26 @@
 @using CoopManager.Web.Components.Layout
 @using Microsoft.AspNetCore.Components.Authorization
 
-<Router AppAssembly="typeof(Program).Assembly">
+<Router AppAssembly="typeof(Program).Assembly"
+        AdditionalAssemblies="new[] { typeof(CoopManager.Web.Client._Imports).Assembly }"
+        NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
         <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(MainLayout)">
-            <NotAuthorized>
-                <RedirectToLogin />
+            <NotAuthorized Context="authState">
+                @if (authState.User.Identity?.IsAuthenticated == true)
+                {
+                    <main class="auth-card mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+                        <h1>Access denied</h1>
+                        <p>You don't have permission to view this page.</p>
+                        <a href="/">Return to home</a>
+                    </main>
+                }
+                else
+                {
+                    <RedirectToLogin />
+                }
             </NotAuthorized>
         </AuthorizeRouteView>
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
 </Router>
-
-@* <Router AppAssembly="typeof(Program).Assembly" AdditionalAssemblies="new[] { typeof(Client._Imports).Assembly }" NotFoundPage="typeof(Pages.NotFound)"> *@
-@*     <Found Context="routeData"> *@
-@*         <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" /> *@
-@*         <FocusOnNavigate RouteData="routeData" Selector="h1" /> *@
-@*     </Found> *@
-@* </Router> *@

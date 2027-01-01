@@ -1,12 +1,14 @@
 @page "/login"
 @using CoopManager.Shared.Contracts
 @using CoopManager.Web.Services
+@using Microsoft.JSInterop
 @inject AuthApiClient AuthApi
+@inject ILogger<Login> Logger
 @inject NavigationManager Navigation
 
 <PageTitle>Sign In | CoopManager</PageTitle>
 
-<div class="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+<div class="auth-card mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
     <div class="mb-6">
         <h1 class="text-2xl font-bold text-slate-900">Member Sign In</h1>
         <p class="mt-1 text-sm text-slate-500">Access your cooperative dashboard, monthly dues, and receipts.</p>
@@ -14,7 +16,7 @@
 
     @if (!string.IsNullOrWhiteSpace(_errorMessage))
     {
-        <div class="mb-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div class="mb-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
             @_errorMessage
         </div>
     }
@@ -24,8 +26,10 @@
 
         <div class="space-y-4">
             <div>
-                <label class="block text-xs font-medium text-slate-700">Email Address</label>
+                <label for="login-email" class="block text-xs font-medium text-slate-700">Email Address</label>
                 <InputText type="email"
+                           id="login-email"
+                           autocomplete="username"
                            placeholder="member@cooperative.org"
                            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                            @bind-Value="_model.Email" />
@@ -33,12 +37,16 @@
             </div>
 
             <div>
-                <label class="block text-xs font-medium text-slate-700">Password</label>
+                <label for="login-password" class="block text-xs font-medium text-slate-700">Password</label>
                 <div class="relative mt-1">
                     <InputText type="@(_showPassword ? "text" : "password")"
+                               id="login-password"
+                               autocomplete="current-password"
                                class="w-full rounded-lg border border-slate-300 px-3 py-2 pr-14 text-sm"
                                @bind-Value="_model.Password" />
                     <button type="button"
+                            aria-pressed="@_showPassword"
+                            aria-label="@(_showPassword ? "Hide password" : "Show password")"
                             class="absolute inset-y-0 right-2 text-xs font-medium text-slate-500 hover:text-slate-700"
                             @onclick="() => _showPassword = !_showPassword">
                         @(_showPassword ? "Hide" : "Show")
@@ -82,6 +90,21 @@
             }
 
             Navigation.NavigateTo(result.MustChangePassword ? "/account/change-password" : "/dues");
+        }
+        catch (HttpRequestException ex)
+        {
+            Logger.LogWarning(ex, "Sign-in request could not reach the authentication API.");
+            _errorMessage = "Unable to reach the sign-in service. Check your connection and try again.";
+        }
+        catch (OperationCanceledException ex)
+        {
+            Logger.LogWarning(ex, "Sign-in request timed out or was canceled.");
+            _errorMessage = "The sign-in request timed out. Please try again.";
+        }
+        catch (JSException ex)
+        {
+            Logger.LogError(ex, "Sign-in succeeded but the authentication token could not be stored.");
+            _errorMessage = "Your sign-in session could not be saved. Reload the page and try again.";
         }
         finally
         {

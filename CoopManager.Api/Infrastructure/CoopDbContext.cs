@@ -6,6 +6,7 @@ namespace CoopManager.Api.Infrastructure;
 public sealed class CoopDbContext(DbContextOptions<CoopDbContext> options) : DbContext(options)
 {
     public DbSet<Member> Members => Set<Member>();
+    public DbSet<MemberAvatar> MemberAvatars => Set<MemberAvatar>();
     public DbSet<MonthlyDue> MonthlyDues => Set<MonthlyDue>();
     public DbSet<DuesPayment> DuesPayments => Set<DuesPayment>();
 
@@ -16,7 +17,15 @@ public sealed class CoopDbContext(DbContextOptions<CoopDbContext> options) : DbC
         // Member configuration
         modelBuilder.Entity<Member>(entity =>
         {
-            entity.ToTable("members");
+            entity.ToTable("members", table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_members_currency_code",
+                    "\"CurrencyCode\" IN ('GBP', 'USD', 'EUR', 'NGN', 'CAD', 'AUD')");
+                table.HasCheckConstraint(
+                    "CK_members_avatar_style",
+                    "\"AvatarStyle\" BETWEEN 0 AND 4");
+            });
             entity.HasKey(m => m.Id);
 
             entity.Property(m => m.MembershipNumber).HasMaxLength(32).IsRequired();
@@ -26,9 +35,26 @@ public sealed class CoopDbContext(DbContextOptions<CoopDbContext> options) : DbC
             entity.Property(m => m.PhoneNumber).HasMaxLength(32).IsRequired();
             entity.Property(m => m.PasswordHash).HasMaxLength(512).IsRequired();
             entity.Property(m => m.TotalContributions).HasPrecision(18, 2);
+            entity.Property(m => m.CurrencyCode).HasMaxLength(3).HasDefaultValue("GBP").IsRequired();
+            entity.Property(m => m.AvatarStyle).HasDefaultValue(CoopManager.Shared.Contracts.ProfileAvatarStyle.Undisclosed);
 
             entity.HasIndex(m => m.Email).IsUnique();
             entity.HasIndex(m => m.MembershipNumber).IsUnique();
+        });
+
+        modelBuilder.Entity<MemberAvatar>(entity =>
+        {
+            entity.ToTable("member_avatars", table =>
+                table.HasCheckConstraint(
+                    "CK_member_avatars_image",
+                    "octet_length(\"ImageData\") BETWEEN 1 AND 2097152 AND \"ContentType\" IN ('image/png', 'image/jpeg', 'image/webp')"));
+            entity.HasKey(avatar => avatar.MemberId);
+            entity.Property(avatar => avatar.ImageData).HasColumnType("bytea").IsRequired();
+            entity.Property(avatar => avatar.ContentType).HasMaxLength(32).IsRequired();
+            entity.HasOne<Member>()
+                .WithOne()
+                .HasForeignKey<MemberAvatar>(avatar => avatar.MemberId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         // MonthlyDue configuration

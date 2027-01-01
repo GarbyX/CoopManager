@@ -99,7 +99,8 @@ coop-society-manager/
 ### Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (for PostgreSQL and containerized API execution)
+- PostgreSQL 17 or later (Docker is optional)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (only if using the Docker Compose setup below)
 
 ### 1. Configure Environment Variables
 
@@ -109,25 +110,137 @@ Copy `.env.example` to `.env` and set your local database credentials, JWT signi
 cp .env.example .env
 ```
 
-### 2. Start PostgreSQL & the Backend API
+Generate the JWT signing key and demo password locally (run each command and
+copy its output):
 
 ```bash
-docker compose up -d --build
+openssl rand -base64 48
+openssl rand -base64 18
 ```
 
-On startup in `Development` mode, `CoopDemoSeeder` automatically applies EF Core migrations and seeds realistic cooperative members and multi-month dues schedules.
+Use the first output as `JWT_KEY` and the second as `DEMO_SEED_PASSWORD` in
+`.env`. The demo password is the initial password shared by all seeded demo
+accounts. For a no-Docker setup, put these values in `Jwt.Key` and
+`DemoSeed.DefaultPassword` in `CoopManager.Api/appsettings.Development.json`
+instead. Keep these secrets local; do not commit them.
+
+### 2. Run PostgreSQL & the Backend API with Docker
+
+```bash
+docker compose up --build -d
+docker compose ps
+```
+
+Compose starts PostgreSQL and builds/runs the API container. The API is available
+at `http://localhost:5100`; the database is exposed on host port `5432` by
+default. If that port is already in use, change `POSTGRES_PORT` in `.env`.
+
+In `Development` mode, the API applies EF Core migrations and seeds demo
+members and dues schedules on startup. To inspect startup logs or stop the
+containers:
+
+```bash
+docker compose logs -f coop-api
+docker compose down
+```
 
 ### 3. Run the Blazor Frontend
 
+The current Compose setup runs PostgreSQL and the API in Docker; run the
+frontend on the host with the .NET SDK:
+
 ```bash
-dotnet run --project CoopManager.Web
+dotnet run --project CoopManager.Web/CoopManager.Web/CoopManager.Web.csproj --launch-profile http
 ```
+
+The frontend is available at `http://localhost:5112`. Its default API base URL is
+`http://localhost:5100`, as configured in:
+
+- `CoopManager.Web/CoopManager.Web/appsettings.json` (interactive server host)
+- `CoopManager.Web/CoopManager.Web.Client/wwwroot/appsettings.json` (WebAssembly client)
+
+### Run the full application without Docker
+
+Install and start PostgreSQL locally, then create the application database
+(skip this if it already exists):
+
+```bash
+createdb -h localhost -p 5432 -U postgres coopmanager_db
+```
+
+`createdb` prompts for the PostgreSQL password. Configure the API in
+`CoopManager.Api/appsettings.Development.json` (this local file is git-ignored):
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Port=5432;Database=coopmanager_db;Username=postgres;Password=<YOUR_POSTGRES_PASSWORD>"
+  },
+  "Jwt": {
+    "Key": "<YOUR_SECRET_KEY_AT_LEAST_32_CHARACTERS_LONG>",
+    "Issuer": "CoopManager.Api",
+    "Audience": "CoopManager.Web"
+  },
+  "DemoSeed": {
+    "DefaultPassword": "<YOUR_DEMO_PASSWORD>"
+  },
+  "Cors": {
+    "AllowedOrigin": "http://localhost:5112"
+  }
+}
+```
+
+Generate the `Jwt.Key` and `DemoSeed.DefaultPassword` values with the commands
+in step 1 and replace their placeholders above. Use a key of at least 32
+characters; use the demo password to sign in to the pre-seeded demo accounts.
+
+Start the API in one terminal. On startup it applies migrations and seeds demo
+data when the database is empty:
+
+```bash
+ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:5100 \
+  dotnet run --project CoopManager.Api/CoopManager.Api.csproj --no-launch-profile
+```
+
+In a second terminal, start the Blazor frontend:
+
+```bash
+dotnet run --project CoopManager.Web/CoopManager.Web/CoopManager.Web.csproj --launch-profile http
+```
+
+Open `http://localhost:5112`. The frontend uses the API at
+`http://localhost:5100`. Stop each process with `Ctrl+C`.
 
 ---
 
 ### 4. Local PostgreSQL & Migrations
  
-- Local Postgres over Docker: If PostgreSQL is already active on localhost:5432, you don't need Docker for the database. Create coopmanager (CREATE DATABASE coopmanager;) and point ConnectionStrings__DefaultConnection to it.
+- Local PostgreSQL: The no-Docker procedure above uses a PostgreSQL server on localhost:5432. Update the API connection string if your local server uses another port, database, or role.
+
+#### Check PostgreSQL and database status
+
+Use the configured host port below (`5432` by default; use your `POSTGRES_PORT`
+if it differs) to verify that PostgreSQL is accepting connections and inspect
+the application database:
+
+```bash
+pg_isready -h localhost -p 5432 -U postgres -d coopmanager_db
+psql -h localhost -p 5432 -U postgres -d coopmanager_db -W
+```
+
+`psql` prompts for the PostgreSQL password. At its prompt, run:
+
+```sql
+\conninfo
+\dt
+SELECT "MigrationId" FROM "__EFMigrationsHistory" ORDER BY "MigrationId";
+SELECT 'members' AS table_name, COUNT(*) AS row_count FROM members
+UNION ALL
+SELECT 'monthly_dues', COUNT(*) FROM monthly_dues
+UNION ALL
+SELECT 'dues_payments', COUNT(*) FROM dues_payments;
+\q
+```
 
 - Avoid psql \l version mismatches: If a newer client hits an older server with column d.daticulocale does not exist, list databases via SQL (SELECT datname FROM pg_database WHERE datistemplate = false;) instead.
 
@@ -150,15 +263,35 @@ dotnet run --project CoopManager.Api/CoopManager.Api.csproj --no-launch-profile
 
 ## Demo Accounts
 
-Use the password configured in `DEMO_SEED_PASSWORD` inside your `.env` file to test each role workflow:
+All seeded demo accounts share one password: use `DemoSeed:DefaultPassword` in
+`CoopManager.Api/appsettings.Development.json` for the no-Docker setup, or
+`DEMO_SEED_PASSWORD` in `.env` for Docker.
 
 | Email | Role | Pre-Seeded Demo Scenario |
 | :--- | :--- | :--- |
 | `tunde.adeyemi@coopdemo.ng` | `Member` | Paid (`2026-09`, `2026-10`), Partially Paid (`2026-11`), Pending (`2026-12`) |
 | `ngozi.eze@coopdemo.ng` | `Member` | Overdue obligations (`2026-10`, `2026-11`) + Pending (`2026-12`) |
 | `ibrahim.musa@coopdemo.ng` | `Member` | `MustChangePassword = true` (triggers forced password rotation on login) |
+| `funke.balogun@coopdemo.ng` | `Member` | Fully paid through `2026-12` |
 | `amina.bello@coopdemo.ng` | `Treasurer` | Access to `/treasurer` monthly collection totals & member status filters |
 | `chinedu.okafor@coopdemo.ng` | `Admin` | Full administrative and treasurer visibility |
+
+## Member Profile
+
+After signing in, open **Profile** in the navigation to edit your first name,
+last name, and phone number. Email address and membership number are read-only.
+
+The profile page offers five outline avatar choices: two blue male styles, two
+pink female styles, and one neutral undisclosed style. To use a photo instead,
+select a PNG, JPEG, or WebP image no larger than 2 MB. The API checks the image
+signature and stores it in PostgreSQL with the member account. Use **Use
+selected outline avatar** to remove the uploaded photo and return to the chosen
+default.
+
+Currency is a per-member display preference, with British pounds (GBP) as the
+default. The selector supports GBP, USD, EUR, NGN, CAD, and AUD. Changing it
+updates currency formatting only; it does not convert recorded dues, payments,
+or balances using exchange rates.
 
 ---
 

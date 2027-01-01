@@ -1,3 +1,5 @@
+using CoopManager.Shared.Contracts;
+
 namespace CoopManager.Api.Domain.Entities;
 
 public class Member
@@ -17,6 +19,8 @@ public class Member
     public bool IsActive { get; set; } = true;
     public decimal TotalContributions { get; set; }
     public DateTimeOffset JoinedAt { get; set; } = DateTimeOffset.UtcNow;
+    public ProfileAvatarStyle AvatarStyle { get; set; } = ProfileAvatarStyle.Undisclosed;
+    public string CurrencyCode { get; set; } = CurrencyCatalog.DefaultCode;
 
     // Navigation properties
     public ICollection<MonthlyDue> MonthlyDues { get; set; } = [];

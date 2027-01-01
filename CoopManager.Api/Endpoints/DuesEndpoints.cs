@@ -130,7 +130,9 @@ public static class DuesEndpoints
 
         if (request.Amount > remainingBalance)
         {
-            return Results.BadRequest($"Payment amount ({request.Amount:N2}) exceeds remaining balance ({remainingBalance:N2}).");
+            var currencyCode = due.Member.CurrencyCode;
+            return Results.BadRequest(
+                $"Payment amount ({CurrencyCatalog.Format(request.Amount, currencyCode)}) exceeds remaining balance ({CurrencyCatalog.Format(remainingBalance, currencyCode)}).");
         }
 
         var paidAt = DateTimeOffset.UtcNow;
