@@ -53,7 +53,11 @@ public sealed class AuthApiClient(
     public async Task<AuthActionResult> ChangePasswordAsync(ChangePasswordModel model, CancellationToken ct = default)
     {
         var payload = new ChangePasswordRequest(model.CurrentPassword, model.NewPassword);
-        var response = await http.PostAsJsonAsync("api/auth/change-password", payload, ct);
+        using var request = new HttpRequestMessage(HttpMethod.Post, "api/auth/change-password")
+        {
+            Content = JsonContent.Create(payload)
+        };
+        using var response = await http.SendWithJwtAsync(tokenStore, request, ct);
 
         if (response.IsSuccessStatusCode)
         {

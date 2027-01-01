@@ -10,7 +10,7 @@ var builder = WebAssemblyHostBuilder.CreateDefault(args);
 var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"]
                  ?? throw new InvalidOperationException("ApiSettings:BaseUrl is not configured.");
 
-// 2. Register WebAssembly auth state and bearer token handler
+// 2. Register WebAssembly auth state and token storage
 builder.Services.AddAuthorizationCore();
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<WasmJwtAuthenticationStateProvider>();
@@ -18,14 +18,12 @@ builder.Services.AddScoped<IJwtTokenStore>(sp =>
     sp.GetRequiredService<WasmJwtAuthenticationStateProvider>());
 builder.Services.AddScoped<AuthenticationStateProvider>(sp =>
     sp.GetRequiredService<WasmJwtAuthenticationStateProvider>());
-builder.Services.AddTransient<WasmJwtAuthorizationMessageHandler>();
 
-// 3. Register named HttpClient with automatic Bearer injection
+// 3. Register named HttpClient
 builder.Services.AddHttpClient("CoopApi", client =>
     {
         client.BaseAddress = new Uri(apiBaseUrl);
-    })
-    .AddHttpMessageHandler<WasmJwtAuthorizationMessageHandler>();
+    });
 
 builder.Services.AddScoped(sp =>
     sp.GetRequiredService<IHttpClientFactory>().CreateClient("CoopApi"));

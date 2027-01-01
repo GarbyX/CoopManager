@@ -22,13 +22,11 @@ builder.Services.AddScoped<IJwtTokenStore>(sp =>
     sp.GetRequiredService<JwtAuthenticationStateProvider>());
 builder.Services.AddScoped<AuthenticationStateProvider>(sp =>
     sp.GetRequiredService<JwtAuthenticationStateProvider>());
-builder.Services.AddTransient<JwtAuthorizationMessageHandler>();
 
 builder.Services.AddHttpClient("CoopApi", client =>
     {
         client.BaseAddress = new Uri(apiBaseUrl);
-    })
-    .AddHttpMessageHandler<JwtAuthorizationMessageHandler>();
+    });
 
 builder.Services.AddScoped(sp =>
     sp.GetRequiredService<IHttpClientFactory>().CreateClient("CoopApi"));
