@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: coopmanager-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./CoopManager.Api/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ASPNETCORE_URLS
+        value: http://+:10000
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: Jwt__Key
+        generateValue: true
+      - key: Jwt__Issuer
+        value: CoopManager.Api
+      - key: Jwt__Audience
+        value: CoopManager.Web
+      - key: Cors__AllowedOrigin
+        value: https://coopmanager-eight.vercel.app
+      - key: DEMO_SEED_ENABLED
+        value: "true"
+      - key: DEMO_SEED_PASSWORD
+        sync: false

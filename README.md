@@ -216,41 +216,65 @@ existing API can use Supabase as its PostgreSQL provider. Authentication and
 authorization continue to run through the CoopManager API; this setup does not
 move user auth into Supabase Auth.
 
-1. Create a Supabase project. In its **Connect** dialog, copy a PostgreSQL
-   connection string for the API host. Use the direct connection if the API
-   host supports IPv6; otherwise use Supabase's **Session pooler**. Keep this
-   connection string private and only configure it on the API host. Do not put
-   it, a database password, or a Supabase secret/service-role key in the
-   WebAssembly app. CoopManager accesses Postgres only through its API; if you
-   expose its tables through Supabase's Data API, enable and verify RLS policies
-   before allowing client access.
-2. Deploy `CoopManager.Api` to an ASP.NET Core-capable host using
-   `CoopManager.Api/Dockerfile`. Configure these API environment variables:
-   `ASPNETCORE_ENVIRONMENT=Production`,
-   `ConnectionStrings__DefaultConnection` (the Supabase connection string),
-   `Jwt__Key` (a private key of at least 32 characters),
-   `Cors__AllowedOrigin` (the exact Vercel site origin, for example
-   `https://your-project.vercel.app`), and `DEMO_SEED_ENABLED=false` unless
-   you explicitly want demo data in the hosted database. Apply the EF Core
-   migrations to the Supabase database before making the API available.
-3. Import this repository in Vercel with the repository root as the **Root
+#### Deploy the API to Render
+
+1. Create a Supabase project. In its **Connect** dialog, choose **Session
+   pooler** and copy the endpoint details. Render is configured to serve the
+   API on port `10000`; the pooler connection should use port `5432`.
+2. In the Supabase PostgreSQL connection string, use the pooler host,
+   `Username=postgres.<project-ref>`, `Database=postgres`, and your database
+   password. Configure it in Npgsql key/value format, for example:
+
+   ```text
+   Host=<pooler-host>;Port=5432;Database=postgres;Username=postgres.<project-ref>;Password=<database-password>;SSL Mode=Require
+   ```
+
+   `SSL Mode=Require` encrypts the connection. For certificate verification,
+   configure Supabase's root certificate and use `SSL Mode=VerifyFull`.
+   Keep this connection string private. Never put it, a database password, or
+   a Supabase secret/service-role key in the WebAssembly app.
+3. In Render, create a **Blueprint** for this repository and select the branch
+   containing `render.yaml`. The blueprint creates the API Docker web service
+   and supplies non-secret configuration. Enter the Npgsql connection string
+   and a strong `DEMO_SEED_PASSWORD` when Render prompts for the two private
+   values. Render generates the `Jwt__Key`.
+4. This demo configuration sets `DEMO_SEED_ENABLED=true`. On the first API
+   startup, the app applies EF Core migrations and seeds the sample accounts
+   if the database has no members. Use only a dedicated demo database. The
+   configured `DEMO_SEED_PASSWORD` is shared by the demo accounts; provide it
+   only to people who should access the demo. To avoid seeded accounts, set
+   `DEMO_SEED_ENABLED=false` and apply migrations separately before starting
+   the API.
+5. Wait for the Render service to become live and copy its public HTTPS URL.
+   Render's free web service may sleep when idle and take time to wake up.
+
+#### Deploy the frontend to Vercel
+
+1. Import this repository in Vercel with the repository root as the **Root
    Directory**. The root `vercel.json` publishes
    `publish/wwwroot` and configures client-side route fallback. The build script
    installs the .NET 10 SDK if needed, publishes the standalone client, and
    writes the API URL into the generated browser configuration.
-4. Add `API_BASE_URL` to the Vercel project's Production environment (and
-   Preview if needed), using the API's public HTTPS URL, such as
-   `https://your-api.example.com`. Do not use `localhost`. Trigger a deploy.
+2. Add `API_BASE_URL` to the Vercel project's Production environment (and
+   Preview if needed), using the Render API's public HTTPS URL. Do not use
+   `localhost`.
+3. The Render Blueprint sets `Cors__AllowedOrigin` to
+   `https://coopmanager-eight.vercel.app`. If Vercel assigns a different
+   production domain, update that API environment variable to the exact site
+   origin (scheme and hostname, no path), then redeploy the API.
+4. Trigger a Vercel deployment.
 
 To build the deployable static site locally, run:
 
 ```bash
-API_BASE_URL=https://your-api.example.com bash scripts/vercel-build.sh
+API_BASE_URL=https://your-render-api.onrender.com bash scripts/vercel-build.sh
 ```
 
 The generated site is in `publish/wwwroot`. The API must allow the Vercel
 origin through CORS; changing the Vercel domain requires updating
-`Cors__AllowedOrigin` on the API host.
+`Cors__AllowedOrigin` on Render. CoopManager accesses Postgres only through its
+API; if you expose tables through Supabase's Data API, enable and verify RLS
+policies before allowing client access.
 
 ---
 

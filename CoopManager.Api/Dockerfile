@@ -15,7 +15,7 @@ RUN dotnet publish "CoopManager.Api.csproj" -c Release -o /app/publish /p:UseApp
 # Runtime stage
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
-EXPOSE 8080
+EXPOSE 10000
 
 USER app
 COPY --from=build /app/publish .
